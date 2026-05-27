@@ -31,7 +31,8 @@ APP_ENV = os.getenv("APP_ENV", os.getenv("FLASK_ENV", "development")).lower()
 IS_DEVELOPMENT = APP_ENV == "development"
 CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5000,http://127.0.0.1:5000").split(",")
 _cors_origins = [origin.strip() for origin in CORS_ORIGINS if origin.strip()]
-if IS_DEVELOPMENT and (not _cors_origins or "file://" in _cors_origins or "*" in _cors_origins):
+if IS_DEVELOPMENT:
+    # Em dev permite qualquer origem — inclui file:// (quando o HTML é aberto direto do disco)
     cors_resources = {
         r"/api/*": {
             "origins": "*",
@@ -71,8 +72,33 @@ limiter = Limiter(
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
 MONGO_DB = os.getenv("MONGO_DB", "saneamento")
 MONGO_TIMEOUT_MS = int(os.getenv("MONGO_TIMEOUT_MS", "3000"))
-mongo = MongoClient(MONGO_URI, serverSelectionTimeoutMS=MONGO_TIMEOUT_MS)
-db = mongo[MONGO_DB]
+
+_SEED_DADOS_OPERACIONAIS = [
+    {"ano": 2019, "periodo": "12M", "agua": {"indice_atendimento_percentual": 0.97},  "esgoto": {"indice_atendimento_percentual": 0.82},  "indice_perda_agua": 28.5, "populacao": 6000000},
+    {"ano": 2020, "periodo": "12M", "agua": {"indice_atendimento_percentual": 0.975}, "esgoto": {"indice_atendimento_percentual": 0.835}, "indice_perda_agua": 27.9, "populacao": 6050000},
+    {"ano": 2021, "periodo": "12M", "agua": {"indice_atendimento_percentual": 0.98},  "esgoto": {"indice_atendimento_percentual": 0.85},  "indice_perda_agua": 27.2, "populacao": 6100000},
+    {"ano": 2022, "periodo": "12M", "agua": {"indice_atendimento_percentual": 0.985}, "esgoto": {"indice_atendimento_percentual": 0.865}, "indice_perda_agua": 26.4, "populacao": 6150000},
+    {"ano": 2023, "periodo": "12M", "agua": {"indice_atendimento_percentual": 0.988}, "esgoto": {"indice_atendimento_percentual": 0.875}, "indice_perda_agua": 25.9, "populacao": 6200000},
+    {"ano": 2024, "periodo": "12M", "agua": {"indice_atendimento_percentual": 0.99},  "esgoto": {"indice_atendimento_percentual": 0.885}, "indice_perda_agua": 25.2, "populacao": 6250000},
+]
+
+
+def _init_db():
+    """Conecta ao MongoDB real; se indisponível usa mongomock em memória com seed."""
+    try:
+        client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=min(MONGO_TIMEOUT_MS, 1500))
+        client.admin.command("ping")
+        print("MongoDB conectado.")
+        return client[MONGO_DB]
+    except Exception as exc:
+        print(f"[AVISO] MongoDB indisponivel ({exc.__class__.__name__}) - modo offline (mongomock + seed).")
+        import mongomock as _mm  # já instalado como dep de teste
+        _db = _mm.MongoClient()[MONGO_DB]
+        _db["dados_operacionais"].insert_many(_SEED_DADOS_OPERACIONAIS)
+        return _db
+
+
+db = _init_db()
 
 START_TS = time.time()
 
@@ -1214,6 +1240,12 @@ def favicon():
     """Retorna resposta vazia para favicon (evita erro 404)."""
     return '', 204
 
+@app.route('/dashboard')
+def dashboard():
+    """Serve o frontend HTML (elimina CORS — mesma origem da API)."""
+    frontend_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'frontend')
+    return send_from_directory(frontend_dir, 'index.html')
+
 @app.route('/')
 def index():
     """Página inicial da API."""
@@ -1233,4 +1265,4 @@ if __name__ == "__main__":
     host = os.getenv("FLASK_HOST", "127.0.0.1" if IS_DEVELOPMENT else "0.0.0.0")
     port = int(os.getenv("FLASK_PORT", "5000"))
     debug = os.getenv("FLASK_DEBUG", "true" if IS_DEVELOPMENT else "false").lower() == "true"
-    app.run(host=host, port=port, debug=debug)
+    app.run(host=host, port=port, debug=debug, use_reloader=False)

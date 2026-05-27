@@ -946,7 +946,7 @@
                     showAlert("authMsg","error","Erro: Chart.js não está carregado. Verifique sua conexão.");
                     return;
                 }
-                
+
                 // Verifica se o canvas existe
                 const canvas = document.getElementById("historicalChart");
                 if (!canvas) {
@@ -954,23 +954,25 @@
                     showAlert("authMsg","error","Erro: Elemento do gráfico não encontrado.");
                     return;
                 }
-                
+
+                // Esconde loading e mostra canvas ANTES de criar o Chart
+                // (o browser precisa recalcular o layout para o canvas ter height > 0)
+                const loadingEl = document.getElementById("historicalChartLoading");
+                if (loadingEl) loadingEl.style.display = 'none';
+                canvas.style.display = 'block';
+
                 // Destrói gráfico anterior se existir
                 if (historicalChart) {
                     historicalChart.destroy();
+                    historicalChart = null;
                 }
-                
+
                 const ctx = canvas.getContext("2d");
                 if (!ctx) {
                     console.error('Não foi possível obter contexto 2D do canvas!');
                     showAlert("authMsg","error","Erro ao criar gráfico.");
                     return;
                 }
-                
-                // Esconde loading e mostra canvas
-                const loadingEl = document.getElementById("historicalChartLoading");
-                if (loadingEl) loadingEl.style.display = 'none';
-                canvas.style.display = 'block';
                 
                 // Combina anos históricos + previsões
                 const todosAnos = [...hist.anos, ...(prev.anos || [])];
