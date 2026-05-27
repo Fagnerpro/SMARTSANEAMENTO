@@ -1,0 +1,5 @@
+# Servidor MCP (Model Context Protocol) para o Smart Saneamento.
+# Instalação (recomendado: venv dedicado ou o mesmo .venv do projeto):
+#   pip install -r mcp_server/requirements-mcp.txt
+mcp>=1.2.0
+python-dotenv>=1.0.0
