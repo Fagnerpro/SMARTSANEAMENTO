@@ -5,8 +5,9 @@ Gera dados realistas com padrões temporais, variações de pressão e anomalias
 
 import random
 import math
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import List, Dict, Any, Optional
+from time_utils import utc_from_timestamp, utc_now
 
 
 class GeradorTelemetriaSimulada:
@@ -172,7 +173,7 @@ class GeradorTelemetriaSimulada:
             dmcs_selecionados = self.dmcs
         
         # Timestamp inicial (agora - período)
-        agora = datetime.utcnow()
+        agora = utc_now()
         timestamp_inicial = (agora - timedelta(days=periodo_dias)).timestamp()
         
         # Calcula timestamps distribuídos
@@ -189,7 +190,7 @@ class GeradorTelemetriaSimulada:
             dmc = dmcs_selecionados[i % len(dmcs_selecionados)]
             
             # Hora do dia para padrões diurnos
-            dt = datetime.utcfromtimestamp(timestamp)
+            dt = utc_from_timestamp(timestamp)
             hora = dt.hour
             
             # Gera pressão
@@ -241,7 +242,7 @@ class GeradorTelemetriaSimulada:
         Gera registros com timestamps atuais (últimas horas).
         Útil para simular dados recentes.
         """
-        agora = datetime.utcnow()
+        agora = utc_now()
         timestamp_inicial = (agora - timedelta(hours=2)).timestamp()
         
         registros = []
@@ -260,7 +261,7 @@ class GeradorTelemetriaSimulada:
             timestamp = timestamp_inicial + offset
             
             dmc = dmcs_selecionados[i % len(dmcs_selecionados)]
-            dt = datetime.utcfromtimestamp(timestamp)
+            dt = utc_from_timestamp(timestamp)
             hora = dt.hour
             
             pressao = self.gerar_pressao_realista(

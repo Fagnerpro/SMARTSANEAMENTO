@@ -10,9 +10,9 @@ Versão 1.0 - Fase 2:
 """
 
 import json
-from datetime import datetime
 from typing import Dict, Any, List
 import pandas as pd
+from time_utils import utc_now
 
 
 class GeradorRelatorioComparativo:
@@ -39,7 +39,7 @@ class GeradorRelatorioComparativo:
         comparacao = self.simulador.comparar_modelos()
         
         relatorio = {
-            'data_geracao': datetime.utcnow().isoformat(),
+            'data_geracao': utc_now().isoformat(),
             'versao': '1.2',
             'resumo_executivo': self._gerar_resumo_executivo(comparacao),
             'comparacao_detalhada': comparacao,
@@ -176,7 +176,7 @@ class GeradorRelatorioComparativo:
         relatorio = self.gerar_relatorio_completo()
         
         if caminho is None:
-            timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+            timestamp = utc_now().strftime("%Y%m%d_%H%M%S")
             caminho = f"relatorios/comparativo_modelos_{timestamp}.json"
         
         import os
@@ -215,7 +215,7 @@ class GeradorRelatorioComparativo:
         df = pd.DataFrame(dados)
         
         if caminho is None:
-            timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+            timestamp = utc_now().strftime("%Y%m%d_%H%M%S")
             caminho = f"relatorios/comparativo_modelos_{timestamp}.csv"
         
         import os

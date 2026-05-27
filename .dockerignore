@@ -1,0 +1,28 @@
+.git/
+.venv/
+.pytest_cache/
+.claude/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Secrets — use env vars or docker secrets instead
+.env
+
+# Dev/test artifacts
+tests/
+test_*.py
+testar_sistema.py
+benchmark_paralelo.py
+limpar_cache.py
+pytest-cache-files*/
+relatorios/*.pdf
+relatorios/*.xlsx
+
+# Docs and scripts not needed at runtime
+*.md
+iniciar_projeto.ps1
+iniciar_servidor.bat
+mcp_server/
+docs/

@@ -119,8 +119,8 @@ def test_gerador_tempo_real():
     print(f"   - Pressão média: {stats.get('pressao_media', 0)} bar")
     
     # Verifica que os timestamps são recentes
-    from datetime import datetime
-    agora = datetime.utcnow().timestamp()
+    from datetime import UTC, datetime
+    agora = datetime.now(UTC).timestamp()
     timestamps = [r['timestamp'] for r in registros]
     max_timestamp = max(timestamps)
     

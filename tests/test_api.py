@@ -26,14 +26,17 @@ def seed_dados_operacionais(db):
 def client():
     api_app.db = mongomock.MongoClient()["saneamento_test"]
     seed_dados_operacionais(api_app.db)
-    api_app.app.config.update(TESTING=True)
+    # RATELIMIT_ENABLED=False desativa flask-limiter em testes
+    api_app.app.config.update(TESTING=True, RATELIMIT_ENABLED=False)
     with api_app.app.test_client() as c:
         yield c
 
-@pytest.fixture()
+@pytest.fixture(scope="session")
 def auth_headers(client):
     r = client.post("/api/login", json={"username":"admin","password":"admin123"})
+    assert r.status_code == 200, f"Login falhou: {r.data}"
     token = r.get_json().get("access_token")
+    assert token, "Token não retornado"
     return {"Authorization": f"Bearer {token}"}
 
 def test_health_ok(client):
@@ -90,3 +93,168 @@ def test_dados_historicos_seed(client):
     assert r.status_code == 200
     j = r.get_json()
     assert "anos" in j and len(j["anos"]) >= 1
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Webhook – validação de URL (SSRF)
+# ──────────────────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("bad_url", [
+    "http://localhost/hook",
+    "http://127.0.0.1/hook",
+    "http://192.168.1.1/hook",
+    "http://10.0.0.1/hook",
+    "http://172.20.0.5/hook",
+    "http://169.254.169.254/latest/meta-data/",
+    "ftp://evil.com/hook",
+])
+def test_webhook_rejeita_urls_internas(client, auth_headers, bad_url):
+    r = client.post("/api/webhooks", json={"url": bad_url}, headers=auth_headers)
+    assert r.status_code == 400, f"URL indevida aceita: {bad_url}"
+
+
+def test_webhook_aceita_url_valida(client, auth_headers):
+    r = client.post(
+        "/api/webhooks",
+        json={"url": "https://hooks.example.org/notify", "secret": "x"},
+        headers=auth_headers,
+    )
+    assert r.status_code == 200
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Investimentos – CRUD completo
+# ──────────────────────────────────────────────────────────────────────────────
+
+def test_investimento_criar_e_listar(client, auth_headers):
+    r = client.post(
+        "/api/investimentos",
+        json={"ano": 2030, "invest_agua": 1_000_000, "invest_esgoto": 800_000},
+        headers=auth_headers,
+    )
+    assert r.status_code == 200
+    data = r.get_json()
+    assert data["invest_total"] == 1_800_000
+
+    r2 = client.get("/api/investimentos?periodo=12M")
+    assert r2.status_code == 200
+    anos = [i["ano"] for i in r2.get_json()["investimentos"]]
+    assert 2030 in anos
+
+
+def test_investimento_negativo_rejeitado(client, auth_headers):
+    r = client.post(
+        "/api/investimentos",
+        json={"ano": 2031, "invest_agua": -500, "invest_esgoto": 100},
+        headers=auth_headers,
+    )
+    assert r.status_code == 400
+
+
+def test_investimento_deletar(client, auth_headers):
+    client.post(
+        "/api/investimentos",
+        json={"ano": 2099, "invest_agua": 1, "invest_esgoto": 1},
+        headers=auth_headers,
+    )
+    r = client.delete("/api/investimentos/2099", headers=auth_headers)
+    assert r.status_code == 200
+
+    r2 = client.delete("/api/investimentos/2099", headers=auth_headers)
+    assert r2.status_code == 404
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# inserir_dados – whitelist de campos
+# ──────────────────────────────────────────────────────────────────────────────
+
+def test_inserir_dados_campo_arbitrario_ignorado(client, auth_headers):
+    # Usa ano fora do range de seed para não contaminar outros testes
+    r = client.post(
+        "/api/inserir_dados",
+        json={
+            "ano": 2088,
+            "periodo": "12M",
+            "agua": {"indice_atendimento_percentual": 0.995},
+            "esgoto": {"indice_atendimento_percentual": 0.90},
+            "campo_malicioso": "injecao",
+        },
+        headers=auth_headers,
+    )
+    assert r.status_code == 200
+    # Verifica no banco que o campo arbitrário não foi salvo
+    doc = api_app.db["dados_operacionais"].find_one({"ano": 2088, "periodo": "12M"})
+    assert doc is not None
+    assert "campo_malicioso" not in doc
+
+
+def test_inserir_dados_sem_ano_retorna_400(client, auth_headers):
+    r = client.post("/api/inserir_dados", json={"periodo": "12M"}, headers=auth_headers)
+    assert r.status_code == 400
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Previsões futuras – estrutura da resposta
+# ──────────────────────────────────────────────────────────────────────────────
+
+def test_previsoes_futuras_estrutura(client):
+    r = client.get("/api/previsoes_futuras?periodo=12M&anos_futuros=3")
+    assert r.status_code == 200
+    j = r.get_json()
+    assert "historico" in j and "previsoes" in j
+    assert len(j["previsoes"]["anos"]) == 3
+    assert len(j["previsoes"]["agua_cobertura"]) == 3
+
+
+def test_previsoes_futuras_limite_anos(client):
+    # 999 deve ser clampado para 30
+    r = client.get("/api/previsoes_futuras?anos_futuros=999")
+    assert r.status_code == 200
+    j = r.get_json()
+    assert len(j["previsoes"]["anos"]) <= 30
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Previsão de pressão – endpoint LSTM / fallback
+# ──────────────────────────────────────────────────────────────────────────────
+
+def test_previsao_pressao_sem_dados_retorna_404(client):
+    r = client.get("/api/previsao_pressao/DMC-INEXISTENTE")
+    assert r.status_code == 404
+
+
+def test_previsao_pressao_com_dados_retorna_previsoes(client, auth_headers, monkeypatch):
+    # Bloqueia TensorFlow em testes: evita o access violation do TF+Windows no cleanup
+    monkeypatch.setitem(sys.modules, "tensorflow", None)
+
+    # Insere leituras de pressão para um DMC de teste
+    from time_utils import isoformat_z, utc_now
+    from datetime import timedelta
+
+    registros = [
+        {
+            "timestamp": isoformat_z(utc_now() - timedelta(hours=i)),
+            "dmc_id": "DMC-PRESS-TST",
+            "pressure_bar": 3.0 + (i % 5) * 0.1,
+            "battery_pct": 90,
+            "rssi_dbm": -110,
+            "snr_db": 6.0,
+            "fw_ver": "1.0",
+            "status": "OK",
+            "anomaly_flag": False,
+            "anomaly_reason": None,
+        }
+        for i in range(20)
+    ]
+    api_app.db["telemetria_pressao"].insert_many(registros)
+
+    # Remove modelos_lstm do cache de módulos para que reimporte com TF bloqueado
+    monkeypatch.delitem(sys.modules, "modelos_lstm", raising=False)
+
+    r = client.get("/api/previsao_pressao/DMC-PRESS-TST?passos=3&janela=5")
+    assert r.status_code == 200
+    j = r.get_json()
+    assert j["n_passos"] == 3
+    assert len(j["previsoes"]) == 3
+    assert j["metodo"] in ("lstm", "media_movel")
+    assert all(p >= 0 for p in j["previsoes"])

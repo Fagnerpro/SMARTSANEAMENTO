@@ -82,6 +82,8 @@ _ML_CACHE_TTL = int(os.getenv("ML_CACHE_TTL_SEC", "600"))  # 10 minutos padrão
 _simulador_cache: dict = {"simulador": None, "ts": 0.0}
 
 
+_MIN_PONTOS_ML = 10  # abaixo disso os modelos têm baixíssima validade estatística
+
 def _obter_simulador_treinado(modelos=None):
     """Retorna simulador com modelos já treinados, usando cache por TTL."""
     agora = time.time()
@@ -92,7 +94,19 @@ def _obter_simulador_treinado(modelos=None):
         _simulador_cache["simulador"] = simulador
         _simulador_cache["ts"] = agora
         _simulador_cache["df"] = df
+        _simulador_cache["n_pontos"] = len(df)
     return _simulador_cache["simulador"], _simulador_cache.get("df")
+
+
+def _aviso_dados_insuficientes() -> str | None:
+    n = _simulador_cache.get("n_pontos", 0)
+    if n < _MIN_PONTOS_ML:
+        return (
+            f"Modelos treinados com apenas {n} ponto(s) histórico(s). "
+            f"Recomenda-se no mínimo {_MIN_PONTOS_ML} para previsões confiáveis. "
+            "Insira dados reais via /api/inserir_dados ou /api/investimentos."
+        )
+    return None
 
 
 def _invalidar_cache_ml():
@@ -558,10 +572,16 @@ def previsoes_futuras():
             coll.insert_many(seed)
             docs = list(coll.find({"periodo": periodo}).sort("ano", 1))
         
-        # Extrai dados históricos
+        # Extrai dados históricos (acesso defensivo — campos podem estar ausentes)
         anos_historico = [d["ano"] for d in docs]
-        agua_historico = [round(float(d["agua"]["indice_atendimento_percentual"])*100, 2) for d in docs]
-        esgoto_historico = [round(float(d["esgoto"]["indice_atendimento_percentual"])*100, 2) for d in docs]
+        agua_historico = [
+            round(float((d.get("agua") or {}).get("indice_atendimento_percentual", 0)) * 100, 2)
+            for d in docs
+        ]
+        esgoto_historico = [
+            round(float((d.get("esgoto") or {}).get("indice_atendimento_percentual", 0)) * 100, 2)
+            for d in docs
+        ]
         perdas_historico = [float(d.get("indice_perda_agua", 0)) for d in docs]
         populacao_historico = [int(d.get("populacao", 0)) for d in docs]
         
@@ -762,7 +782,10 @@ def simulacao_investimento():
             'paralelizado': usar_paralelo,
             'tempo_treinamento': resultados_treinamento.get('tempo_treinamento', 0)
         }
-        
+        aviso = _aviso_dados_insuficientes()
+        if aviso:
+            resultado['aviso_qualidade'] = aviso
+
         return jsonify(resultado)
         
     except Exception as e:
@@ -784,7 +807,8 @@ def analise_impacto():
                 "agua_pct": "Impacto na cobertura de água (%)",
                 "esgoto_pct": "Impacto na cobertura de esgoto (%)",
                 "perda_pct": "Impacto nas perdas de água (%)"
-            }
+            },
+            "aviso_qualidade": _aviso_dados_insuficientes(),
         })
 
     except Exception as e:
@@ -803,6 +827,7 @@ def comparar_modelos():
             "modelos_disponiveis": list(
                 {m for mods in simulador.modelos.values() for m in mods}
             ),
+            "aviso_qualidade": _aviso_dados_insuficientes(),
         })
 
     except Exception as e:
@@ -1103,6 +1128,75 @@ def gerar_telemetria_simulada():
         
     except Exception as e:
         return jsonify({"message": f"Erro ao gerar dados simulados: {str(e)}"}), 500
+
+# -------------------- PREVISÃO DE PRESSÃO (LSTM / MÉDIA MÓVEL) --------------------
+@app.get("/api/previsao_pressao/<dmc_id>")
+def previsao_pressao(dmc_id: str):
+    """
+    Prevê próximas leituras de pressão de um DMC.
+
+    Usa LSTM quando TensorFlow está disponível e há dados suficientes;
+    caso contrário usa média móvel como fallback.
+
+    Query params:
+    - passos: quantas leituras futuras prever (1–24, padrão 5)
+    - janela: tamanho da janela de contexto (5–50, padrão 10)
+    """
+    n_passos = max(1, min(int(request.args.get("passos", 5)), 24))
+    window = max(5, min(int(request.args.get("janela", 10)), 50))
+
+    coll = db["telemetria_pressao"]
+    docs = list(
+        coll.find({"dmc_id": dmc_id}, {"pressure_bar": 1, "timestamp": 1, "_id": 0})
+        .sort("timestamp", -1)
+        .limit(200)
+    )
+
+    if not docs:
+        return jsonify({"message": f"DMC '{dmc_id}' sem dados de telemetria."}), 404
+
+    pressoes = [float(d.get("pressure_bar", 0)) for d in reversed(docs)]
+
+    metodo = "media_movel"
+    previsoes = []
+
+    try:
+        import sys as _sys
+        _analytics = os.path.join(os.path.dirname(__file__), "..", "analytics")
+        if _analytics not in _sys.path:
+            _sys.path.insert(0, _analytics)
+
+        from modelos_lstm import treinar_lstm, prever_lstm  # noqa: PLC0415
+
+        if len(pressoes) >= window + 3:
+            modelo = treinar_lstm(pressoes, window=window, epochs=40)
+            janela = list(pressoes[-window:])
+            for _ in range(n_passos):
+                pred = prever_lstm(modelo, janela)
+                pred = round(max(0.0, min(pred, 20.0)), 4)
+                previsoes.append(pred)
+                janela = janela[1:] + [pred]
+            metodo = "lstm"
+        else:
+            raise ValueError("Dados insuficientes para LSTM")
+    except Exception:
+        media = sum(pressoes[-window:]) / min(window, len(pressoes))
+        previsoes = [round(media, 4)] * n_passos
+
+    return jsonify({
+        "dmc_id": dmc_id,
+        "total_leituras": len(pressoes),
+        "pressoes_recentes": pressoes[-window:],
+        "previsoes": previsoes,
+        "n_passos": n_passos,
+        "janela": window,
+        "metodo": metodo,
+        "aviso": (
+            None if metodo == "lstm"
+            else "TensorFlow indisponível ou dados insuficientes — usando média móvel."
+        ),
+    })
+
 
 # -------------------- RELATÓRIO MENSAL --------------------
 @app.post("/api/relatorios/mensal")
