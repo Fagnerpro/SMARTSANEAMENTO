@@ -1,15 +1,37 @@
+# Python
 .venv/
 __pycache__/
 *.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Testes / cache
 .pytest_cache/
 pytest-cache-files-*/
+.coverage
+htmlcov/
+
+# Ambiente
 .env
 *.log
+
+# Relatórios gerados (outputs em runtime)
 relatorios/*.pdf
 relatorios/*.csv
 relatorios/*.json
 api/relatorios/*.pdf
 api/relatorios/*.csv
 api/relatorios/*.json
+
+# Editor / IDE
+.claude/
 .DS_Store
 Thumbs.db
+.vscode/
+*.swp
+
+# MongoDB dumps
+*.bson
+mongodump/
+exports/

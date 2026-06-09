@@ -34,11 +34,11 @@ Expandir o Smart Saneamento para integrar **múltiplas técnicas de IA** (superv
 
 Reduz dependências e risco; cada etapa deve fechar com **testes** e **atualização mínima** deste documento (marcar “implementado”).
 
-1. **Reprodutibilidade da telemetria simulada** — `gerar_telemetria_simulada.py`: parâmetro `seed`, documentação de `pipeline_version`, opção de injeção de anomalias com flag explícita para Modo A.
-2. **`model_registry` + diagnóstico supervisionado** — `TimeSeriesSplit`, métricas por fold, `permutation_importance`, registro em Mongo.
-3. **Isolation Forest + `anomalias_eventos`** — Modo A/B (§6); reutilizar `deliver_webhooks`; novos `type` de evento (ex.: `anomaly.isolation_forest`).
-4. **Clusterização + `clusters_resultados`** — após schema de unidades/features (§5).
-5. **OCR (`visao_leituras`)** — por último (dependência binária Tesseract e dataset de avaliação).
+1. ✅ **Reprodutibilidade da telemetria simulada** — `gerar_telemetria_simulada.py`: `seed`, `PIPELINE_VERSION`, `inject_anomaly_rate` (Modo A ground truth), campo `metadata` na resposta. **Implementado 09/06/2026.**
+2. ✅ **`model_registry` + diagnóstico supervisionado** — `api/ml_supervisionado_avancado.py`: `TimeSeriesSplit`, `permutation_importance`, coleção `model_registry`. Endpoints: `POST /api/modelos/treinar_temporal`, `GET /api/modelos/diagnostico`. **Implementado 09/06/2026.**
+3. ✅ **Isolation Forest + `anomalias_eventos`** — `api/ml_nao_supervisionado.py`: Modo A (Precision/Recall/F1/delay) e Modo B (taxa de alerta/scores). Webhook `anomaly.isolation_forest`. Endpoints: `POST /api/anomalias/detectar`, `GET /api/anomalias/eventos`. **Implementado 09/06/2026.**
+4. ✅ **Clusterização + `clusters_resultados`** — `api/ml_clusterizacao.py`: K-Means + PCA 2D, Silhouette, gerador de unidades sintéticas com 4 perfis. Endpoints: `POST /api/clusterizacao/treinar`, `GET /api/clusterizacao/resultados`. **Implementado 09/06/2026.**
+5. ✅ **OCR (`visao_leituras`)** — `api/visao_hidrometro.py`: pipeline OpenCV (binarização adaptativa + upscale 2×) + Tesseract psm7, validação numérica, avaliação com ground truth, gerador de imagens sintéticas, `avaliar_lote`. Endpoints: `POST /api/visao/ler_hidrometro`, `GET /api/visao/leituras`, `GET /api/visao/status`. **Implementado 09/06/2026.**
 
 ---
 

@@ -22,6 +22,14 @@ from analise_sensibilidade import AnalisadorSensibilidade
 from api_keys import GerenciadorAPIKeys, validar_api_key_header
 from processamento_paralelo_dmcs import ProcessadorParaleloDMCs
 from gerar_relatorio_comparativo import GeradorRelatorioComparativo
+from ml_supervisionado_avancado import treinar_com_validacao_temporal, listar_model_registry
+from ml_nao_supervisionado import detectar_anomalias, listar_anomalias_eventos
+from ml_clusterizacao import (
+    gerar_unidades_sinteticas, treinar_kmeans, listar_clusters_resultados
+)
+from visao_hidrometro import (
+    ler_hidrometro, avaliar_lote, listar_visao_leituras, TESSERACT_AVAILABLE
+)
 
 load_dotenv()
 
@@ -1108,7 +1116,7 @@ def gerar_telemetria_simulada():
     - inserir_banco: inserir automaticamente no banco (padrão: true)
     """
     data = request.get_json() or {}
-    
+
     quantidade = max(1, min(int(data.get("quantidade", 100)), 10_000))
     periodo_dias = max(1, min(int(data.get("periodo_dias", 7)), 365))
     dmcs_ids = data.get("dmcs_ids", None)
@@ -1116,16 +1124,24 @@ def gerar_telemetria_simulada():
     intervalo_minutos = max(1, min(int(data.get("intervalo_minutos", 60)), 1440))
     tempo_real = bool(data.get("tempo_real", False))
     inserir_banco = bool(data.get("inserir_banco", True))
+    # PI 04 — O5: reprodutibilidade
+    seed = data.get("seed", None)
+    if seed is not None:
+        seed = int(seed)
+    inject_anomaly_rate = data.get("inject_anomaly_rate", None)
+    if inject_anomaly_rate is not None:
+        inject_anomaly_rate = float(inject_anomaly_rate)
 
     try:
-        # Gera dados simulados
         resultado = gerar_dados_simulados(
             quantidade=quantidade,
             periodo_dias=periodo_dias,
             dmcs_ids=dmcs_ids,
             incluir_anomalias=incluir_anomalias,
             intervalo_minutos=intervalo_minutos,
-            tempo_real=tempo_real
+            tempo_real=tempo_real,
+            seed=seed,
+            inject_anomaly_rate=inject_anomaly_rate,
         )
         
         registros = resultado["registros"]
@@ -1149,7 +1165,8 @@ def gerar_telemetria_simulada():
             "registros_gerados": len(registros),
             "inseridos_banco": inseridos if inserir_banco else 0,
             "erros_insercao": erros if inserir_banco else 0,
-            "registros": registros if not inserir_banco else None  # Só retorna se não inseriu
+            "metadata": resultado.get("metadata"),
+            "registros": registros if not inserir_banco else None,
         })
         
     except Exception as e:
@@ -1260,6 +1277,293 @@ def index():
             "docs": "Ver docs/README_v1.2.md para documentação completa"
         }
     })
+
+# ---------------------------------------------------------------------------
+# PI 04 — O1: Validação temporal + explicabilidade
+# ---------------------------------------------------------------------------
+
+@app.route('/api/modelos/treinar_temporal', methods=['POST'])
+@jwt_required(optional=True)
+def treinar_modelo_temporal():
+    """
+    Treina modelos com TimeSeriesSplit e permutation_importance.
+
+    Body JSON (todos opcionais):
+        model_name: 'linear' | 'rf' | 'xgb'  (default: 'rf')
+        n_splits: int  (default: 3)
+        random_state: int  (default: 42)
+    """
+    data = request.get_json(silent=True) or {}
+    model_name = data.get("model_name", "rf")
+    n_splits = int(data.get("n_splits", 3))
+    random_state = int(data.get("random_state", 42))
+
+    try:
+        simulador = SimuladorSaneamentoV2(db, usar_paralelo=True)
+        df = simulador.carregar_dados_historicos()
+    except Exception as e:
+        return jsonify({"error": f"Erro ao carregar dados: {str(e)}"}), 500
+
+    try:
+        t0 = time.time()
+        resultado = treinar_com_validacao_temporal(
+            df=df,
+            model_name=model_name,
+            n_splits=n_splits,
+            random_state=random_state,
+            mongo_db=db,
+        )
+        resultado["tempo_execucao_s"] = round(time.time() - t0, 3)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+    return jsonify(resultado)
+
+
+@app.route('/api/modelos/diagnostico', methods=['GET'])
+@jwt_required(optional=True)
+def diagnostico_modelos():
+    """
+    Retorna últimos registros do model_registry.
+
+    Query params:
+        model_name: filtro opcional
+        limit: int (default 10)
+    """
+    model_name = request.args.get("model_name")
+    limit = int(request.args.get("limit", 10))
+
+    try:
+        registros = listar_model_registry(db, model_name=model_name, limit=limit)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+    return jsonify({"total": len(registros), "registros": registros})
+
+
+# ---------------------------------------------------------------------------
+# PI 04 — O3: Isolation Forest
+# ---------------------------------------------------------------------------
+
+@app.route('/api/anomalias/detectar', methods=['POST'])
+@jwt_required(optional=True)
+def detectar_anomalias_endpoint():
+    """
+    Executa Isolation Forest nos dados de telemetria.
+
+    Body JSON:
+        registros: list  — registros de telemetria (obrigatório)
+        contamination: float  — fração esperada de anomalias (default 0.1)
+        random_state: int  (default 42)
+        modo: 'A' | 'B'  — 'A' exige ground_truth_anomaly nos registros (default 'B')
+        dmc_id: str  — filtro de DMC para metadata (opcional)
+    """
+    data = request.get_json(silent=True) or {}
+    registros = data.get("registros")
+    if not registros or not isinstance(registros, list):
+        return jsonify({"error": "'registros' é obrigatório e deve ser uma lista"}), 400
+
+    contamination = float(data.get("contamination", 0.1))
+    contamination = max(0.01, min(0.5, contamination))
+    random_state = int(data.get("random_state", 42))
+    modo = str(data.get("modo", "B")).upper()
+    dmc_id = data.get("dmc_id")
+
+    webhooks = list(db["webhooks"].find({})) if db is not None else []
+
+    try:
+        resultado = detectar_anomalias(
+            registros=registros,
+            contamination=contamination,
+            random_state=random_state,
+            modo=modo,
+            mongo_db=db,
+            webhooks=webhooks,
+            dmc_id=dmc_id,
+        )
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+    return jsonify(resultado)
+
+
+@app.route('/api/anomalias/eventos', methods=['GET'])
+@jwt_required(optional=True)
+def listar_anomalias_endpoint():
+    """
+    Retorna últimos registros de anomalias_eventos.
+
+    Query params:
+        dmc_id: filtro opcional
+        limit: int (default 20)
+    """
+    dmc_id = request.args.get("dmc_id")
+    limit = int(request.args.get("limit", 20))
+
+    try:
+        registros = listar_anomalias_eventos(db, dmc_id=dmc_id, limit=limit)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+    return jsonify({"total": len(registros), "registros": registros})
+
+
+# ---------------------------------------------------------------------------
+# PI 04 — O2: Clusterização K-Means + PCA
+# ---------------------------------------------------------------------------
+
+@app.route('/api/clusterizacao/treinar', methods=['POST'])
+@jwt_required(optional=True)
+def treinar_clusterizacao():
+    """
+    Treina K-Means nas unidades operacionais e persiste em clusters_resultados.
+
+    Body JSON (todos opcionais):
+        unidades: list  — lista de unidades (campos: volume_produzido, volume_faturado,
+                          indice_perdas, investimento_agua, investimento_esgoto, pressao_media).
+                          Se omitido, gera unidades sintéticas.
+        k: int  — número de clusters (default 4)
+        pca_components: int  — componentes PCA (default 2)
+        random_state: int  (default 42)
+        n_unidades_sinteticas: int  — qtd de unidades sintéticas se 'unidades' omitido (default 40)
+        seed_sintetico: int  — seed do gerador sintético (default 42)
+    """
+    data = request.get_json(silent=True) or {}
+    k = int(data.get("k", 4))
+    pca_components = int(data.get("pca_components", 2))
+    random_state = int(data.get("random_state", 42))
+
+    unidades = data.get("unidades")
+    if not unidades:
+        n_sin = int(data.get("n_unidades_sinteticas", 40))
+        seed_sin = data.get("seed_sintetico", 42)
+        unidades = gerar_unidades_sinteticas(n_unidades=n_sin, seed=seed_sin)
+
+    try:
+        resultado = treinar_kmeans(
+            unidades=unidades,
+            k=k,
+            pca_components=pca_components,
+            random_state=random_state,
+            mongo_db=db,
+        )
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+    if "error" in resultado:
+        return jsonify(resultado), 400
+
+    return jsonify(resultado)
+
+
+@app.route('/api/clusterizacao/resultados', methods=['GET'])
+@jwt_required(optional=True)
+def resultados_clusterizacao():
+    """
+    Retorna últimos registros de clusters_resultados.
+
+    Query params:
+        limit: int (default 10)
+    """
+    limit = int(request.args.get("limit", 10))
+    try:
+        registros = listar_clusters_resultados(db, limit=limit)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+    return jsonify({"total": len(registros), "registros": registros})
+
+
+# ---------------------------------------------------------------------------
+# PI 04 — O4: OCR Hidrômetro
+# ---------------------------------------------------------------------------
+
+@app.route('/api/visao/ler_hidrometro', methods=['POST'])
+@jwt_required(optional=True)
+def ler_hidrometro_endpoint():
+    """
+    Lê o valor de um hidrômetro via OCR.
+
+    Aceita multipart/form-data (campo 'imagem') ou JSON:
+        imagem_base64: str  — imagem em base64
+        sensor_id: str  (opcional)
+        unidade_id: str  (opcional)
+        ground_truth: float  — leitura real para avaliação (opcional)
+
+    Retorna valor_lido, confianca_ocr, leitura_valida e avaliação se ground_truth fornecido.
+    """
+    sensor_id = None
+    unidade_id = None
+    ground_truth = None
+    fonte = None
+
+    if request.content_type and "multipart" in request.content_type:
+        if "imagem" not in request.files:
+            return jsonify({"error": "Campo 'imagem' ausente no form-data"}), 400
+        fonte = request.files["imagem"].read()
+        sensor_id = request.form.get("sensor_id")
+        unidade_id = request.form.get("unidade_id")
+        gt_raw = request.form.get("ground_truth")
+        if gt_raw is not None:
+            try:
+                ground_truth = float(gt_raw)
+            except ValueError:
+                pass
+    else:
+        data = request.get_json(silent=True) or {}
+        if "imagem_base64" not in data:
+            return jsonify({"error": "'imagem_base64' é obrigatório no body JSON"}), 400
+        fonte = data["imagem_base64"]
+        sensor_id = data.get("sensor_id")
+        unidade_id = data.get("unidade_id")
+        gt_raw = data.get("ground_truth")
+        if gt_raw is not None:
+            try:
+                ground_truth = float(gt_raw)
+            except (ValueError, TypeError):
+                pass
+
+    try:
+        resultado = ler_hidrometro(
+            fonte=fonte,
+            sensor_id=sensor_id,
+            unidade_id=unidade_id,
+            ground_truth=ground_truth,
+            mongo_db=db,
+        )
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+    return jsonify(resultado)
+
+
+@app.route('/api/visao/leituras', methods=['GET'])
+@jwt_required(optional=True)
+def listar_leituras_visao():
+    """
+    Retorna histórico de leituras OCR persistidas.
+
+    Query params:
+        sensor_id: filtro opcional
+        limit: int (default 20)
+    """
+    sensor_id = request.args.get("sensor_id")
+    limit = int(request.args.get("limit", 20))
+    try:
+        registros = listar_visao_leituras(db, sensor_id=sensor_id, limit=limit)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    return jsonify({"total": len(registros), "registros": registros})
+
+
+@app.route('/api/visao/status', methods=['GET'])
+def visao_status():
+    """Retorna se o módulo de visão está disponível."""
+    return jsonify({
+        "tesseract_disponivel": TESSERACT_AVAILABLE,
+        "pipeline_version": "1.0.0",
+    })
+
 
 if __name__ == "__main__":
     host = os.getenv("FLASK_HOST", "127.0.0.1" if IS_DEVELOPMENT else "0.0.0.0")

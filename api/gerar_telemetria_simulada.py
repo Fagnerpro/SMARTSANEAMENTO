@@ -9,6 +9,8 @@ from datetime import timedelta
 from typing import List, Dict, Any, Optional
 from time_utils import utc_from_timestamp, utc_now
 
+PIPELINE_VERSION = "1.1.0"
+
 
 class GeradorTelemetriaSimulada:
     """
@@ -23,7 +25,16 @@ class GeradorTelemetriaSimulada:
     - Timestamps sequenciais
     """
     
-    def __init__(self):
+    def __init__(self, seed: Optional[int] = None):
+        """
+        Args:
+            seed: Semente para reprodutibilidade. None = não-determinístico.
+        """
+        self.seed = seed
+        self.pipeline_version = PIPELINE_VERSION
+        if seed is not None:
+            random.seed(seed)
+
         # DMCs pré-configurados com características distintas
         self.dmcs = [
             {"id": "DMC-TRD-001", "pressao_base": 3.5, "variacao": 0.3, "zona": "Zona Norte"},
@@ -146,76 +157,73 @@ class GeradorTelemetriaSimulada:
         periodo_dias: int = 7,
         dmcs_ids: Optional[List[str]] = None,
         incluir_anomalias: bool = True,
-        intervalo_minutos: int = 60
+        intervalo_minutos: int = 60,
+        inject_anomaly_rate: Optional[float] = None,
     ) -> List[Dict[str, Any]]:
         """
         Gera lista de registros de telemetria simulados.
-        
+
         Args:
             quantidade: Número total de registros a gerar
             periodo_dias: Período em dias para distribuir os registros
             dmcs_ids: Lista de IDs de DMCs (None = usa todos)
-            incluir_anomalias: Se deve incluir anomalias ocasionais
+            incluir_anomalias: Anomalias aleatórias (Modo B)
             intervalo_minutos: Intervalo entre leituras em minutos
-        
+            inject_anomaly_rate: Taxa de injeção controlada 0–1 (Modo A — ground truth).
+                Quando fornecido, substitui a lógica aleatória de anomalias e cada
+                registro anômalo recebe ``ground_truth_anomaly=True``.
+
         Returns:
-            Lista de dicionários com registros de telemetria
+            Lista de dicionários com registros de telemetria.
+            Metadados de reprodutibilidade presentes em cada registro:
+            ``pipeline_version``, ``seed``.
         """
         registros = []
-        
+        modo_a = inject_anomaly_rate is not None
+
         # Seleciona DMCs
         if dmcs_ids is None:
             dmcs_selecionados = self.dmcs
         else:
             dmcs_selecionados = [d for d in self.dmcs if d["id"] in dmcs_ids]
-        
+
         if not dmcs_selecionados:
             dmcs_selecionados = self.dmcs
-        
+
         # Timestamp inicial (agora - período)
         agora = utc_now()
         timestamp_inicial = (agora - timedelta(days=periodo_dias)).timestamp()
-        
-        # Calcula timestamps distribuídos
+
         total_segundos = periodo_dias * 86400
-        intervalo_segundos = intervalo_minutos * 60
-        
-        # Gera registros distribuídos ao longo do período
+
         for i in range(quantidade):
-            # Distribui uniformemente ao longo do período
             offset = (i * total_segundos) / quantidade
             timestamp = timestamp_inicial + offset
-            
-            # Seleciona DMC aleatório (ou rotaciona)
+
             dmc = dmcs_selecionados[i % len(dmcs_selecionados)]
-            
-            # Hora do dia para padrões diurnos
             dt = utc_from_timestamp(timestamp)
             hora = dt.hour
-            
-            # Gera pressão
-            pressao = self.gerar_pressao_realista(
-                dmc["pressao_base"],
-                dmc["variacao"],
-                timestamp,
-                hora,
-                incluir_anomalias
-            )
-            
-            # Gera bateria
+
+            # Modo A: injeção determinística de anomalias com label
+            if modo_a:
+                is_anomalia = random.random() < inject_anomaly_rate
+                pressao = self._gerar_pressao_modo_a(dmc, timestamp, hora, is_anomalia)
+            else:
+                is_anomalia = None
+                pressao = self.gerar_pressao_realista(
+                    dmc["pressao_base"],
+                    dmc["variacao"],
+                    timestamp,
+                    hora,
+                    incluir_anomalias,
+                )
+
             bateria = self.gerar_bateria_realista(timestamp, timestamp_inicial)
-            
-            # Gera sinal
             rssi, snr = self.gerar_sinal_realista(dmc["id"])
-            
-            # Determina status
             status = self.determinar_status(pressao, bateria)
-            
-            # Seleciona firmware
             fw_ver = random.choice(self.fw_versions)
-            
-            # Cria registro
-            registro = {
+
+            registro: Dict[str, Any] = {
                 "timestamp": int(timestamp),
                 "dmc_id": dmc["id"],
                 "pressure_bar": pressao,
@@ -223,15 +231,28 @@ class GeradorTelemetriaSimulada:
                 "rssi_dbm": rssi,
                 "snr_db": snr,
                 "fw_ver": fw_ver,
-                "status": status
+                "status": status,
+                "pipeline_version": self.pipeline_version,
+                "seed": self.seed,
             }
-            
+
+            if modo_a:
+                registro["ground_truth_anomaly"] = bool(is_anomalia)
+
             registros.append(registro)
-        
-        # Ordena por timestamp
+
         registros.sort(key=lambda x: x["timestamp"])
-        
         return registros
+
+    def _gerar_pressao_modo_a(
+        self, dmc: Dict, timestamp: float, hora: int, is_anomalia: bool
+    ) -> float:
+        """Gera pressão com injeção controlada (Modo A — ground truth)."""
+        if is_anomalia:
+            return round(random.uniform(0.1, 0.5), 2)
+        return self.gerar_pressao_realista(
+            dmc["pressao_base"], dmc["variacao"], timestamp, hora, False
+        )
     
     def gerar_registros_em_tempo_real(
         self,
@@ -300,16 +321,23 @@ def gerar_dados_simulados(
     dmcs_ids: Optional[List[str]] = None,
     incluir_anomalias: bool = True,
     intervalo_minutos: int = 60,
-    tempo_real: bool = False
+    tempo_real: bool = False,
+    seed: Optional[int] = None,
+    inject_anomaly_rate: Optional[float] = None,
 ) -> Dict[str, Any]:
     """
     Função principal para gerar dados simulados de telemetria.
-    
+
+    Args:
+        seed: Semente para reprodutibilidade (Modo A exige seed fixa).
+        inject_anomaly_rate: Taxa 0–1 de anomalias injetadas com ground truth (Modo A).
+            None = comportamento aleatório padrão (Modo B).
+
     Returns:
-        Dicionário com 'registros' (lista) e 'estatisticas' (dict)
+        Dicionário com 'registros', 'estatisticas' e 'metadata' (seed, pipeline_version, modo).
     """
-    gerador = GeradorTelemetriaSimulada()
-    
+    gerador = GeradorTelemetriaSimulada(seed=seed)
+
     if tempo_real:
         registros = gerador.gerar_registros_em_tempo_real(quantidade, dmcs_ids)
     else:
@@ -318,7 +346,8 @@ def gerar_dados_simulados(
             periodo_dias=periodo_dias,
             dmcs_ids=dmcs_ids,
             incluir_anomalias=incluir_anomalias,
-            intervalo_minutos=intervalo_minutos
+            intervalo_minutos=intervalo_minutos,
+            inject_anomaly_rate=inject_anomaly_rate,
         )
     
     # Calcula estatísticas
@@ -341,8 +370,18 @@ def gerar_dados_simulados(
     else:
         estatisticas = {}
     
+    modo = "A_ground_truth" if inject_anomaly_rate is not None else "B_operational"
+    metadata = {
+        "seed": seed,
+        "pipeline_version": PIPELINE_VERSION,
+        "modo": modo,
+    }
+    if inject_anomaly_rate is not None:
+        metadata["inject_anomaly_rate"] = inject_anomaly_rate
+
     return {
         "registros": registros,
-        "estatisticas": estatisticas
+        "estatisticas": estatisticas,
+        "metadata": metadata,
     }
 
