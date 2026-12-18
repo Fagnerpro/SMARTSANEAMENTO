@@ -1,7 +1,11 @@
 import os
 import pandas as pd
+from dotenv import load_dotenv
 from pymongo import MongoClient
+from pymongo.errors import PyMongoError
 import dash
+
+load_dotenv()
 import dash_bootstrap_components as dbc
 from dash import dcc, html
 import plotly.express as px
@@ -9,7 +13,8 @@ import plotly.graph_objects as go
 
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
 MONGO_DB = os.getenv("MONGO_DB", "saneamento")
-client = MongoClient(MONGO_URI)
+MONGO_TIMEOUT_MS = int(os.getenv("MONGO_TIMEOUT_MS", "3000"))
+client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=MONGO_TIMEOUT_MS)
 db = client[MONGO_DB]
 
 # Tema moderno personalizado
@@ -23,7 +28,10 @@ app = dash.Dash(__name__, external_stylesheets=external_stylesheets)
 app.title = "SmartSaneamento v1.2 | Dashboard Interativo"
 
 def load_operational():
-    df = pd.DataFrame(list(db["dados_operacionais"].find())).sort_values("ano")
+    try:
+        df = pd.DataFrame(list(db["dados_operacionais"].find())).sort_values("ano")
+    except (PyMongoError, KeyError):
+        df = pd.DataFrame()
     if not len(df):
         df = pd.DataFrame([{"ano":2019,"agua":{"indice_atendimento_percentual":0.97},"esgoto":{"indice_atendimento_percentual":0.82},"indice_perda_agua":28.5},
                            {"ano":2020,"agua":{"indice_atendimento_percentual":0.975},"esgoto":{"indice_atendimento_percentual":0.835},"indice_perda_agua":27.9},
@@ -34,7 +42,10 @@ def load_operational():
     return df
 
 def load_telemetry():
-    docs = list(db["telemetria_pressao"].find().sort("timestamp", -1))
+    try:
+        docs = list(db["telemetria_pressao"].find().sort("timestamp", -1))
+    except PyMongoError:
+        docs = []
     df = pd.DataFrame(docs)
     if not len(df):
         return pd.DataFrame(columns=["timestamp","dmc_id","pressure_bar","battery_pct","anomaly_flag"])

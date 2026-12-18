@@ -22,7 +22,7 @@ from analise_sensibilidade import AnalisadorSensibilidade
 from api_keys import GerenciadorAPIKeys, validar_api_key_header
 from processamento_paralelo_dmcs import ProcessadorParaleloDMCs
 from gerar_relatorio_comparativo import GeradorRelatorioComparativo
-from ml_supervisionado_avancado import treinar_com_validacao_temporal, listar_model_registry
+from ml_supervisionado_avancado import treinar_com_validacao_temporal, listar_model_registry, treinar_com_dados_reais
 from ml_nao_supervisionado import detectar_anomalias, listar_anomalias_eventos
 from ml_clusterizacao import (
     gerar_unidades_sinteticas, treinar_kmeans, listar_clusters_resultados
@@ -40,12 +40,13 @@ IS_DEVELOPMENT = APP_ENV == "development"
 CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5000,http://127.0.0.1:5000").split(",")
 _cors_origins = [origin.strip() for origin in CORS_ORIGINS if origin.strip()]
 if IS_DEVELOPMENT:
-    # Em dev permite qualquer origem — inclui file:// (quando o HTML é aberto direto do disco)
+    # Em dev permite qualquer origem — inclui file:// (origin=null) e localhost
     cors_resources = {
         r"/api/*": {
-            "origins": "*",
+            "origins": ["*", "null"],
             "allow_headers": ["Content-Type", "Authorization", "X-API-Key"],
             "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+            "supports_credentials": False,
         }
     }
 else:
@@ -57,6 +58,27 @@ else:
         }
     }
 CORS(app, resources=cors_resources)
+
+@app.before_request
+def handle_options_preflight():
+    """Responde imediatamente a OPTIONS (preflight CORS) em desenvolvimento.
+    Necessário para origin=null (file://) que browsers tratam como origem única."""
+    if IS_DEVELOPMENT and request.method == "OPTIONS":
+        resp = app.make_default_options_response()
+        resp.headers["Access-Control-Allow-Origin"] = "*"
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-API-Key"
+        resp.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+        resp.headers["Access-Control-Max-Age"] = "3600"
+        return resp
+
+@app.after_request
+def add_cors_headers(response):
+    """Garante headers CORS corretos — cobre origin=null (file://) em desenvolvimento."""
+    if IS_DEVELOPMENT:
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers.setdefault("Access-Control-Allow-Headers", "Content-Type, Authorization, X-API-Key")
+        response.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+    return response
 
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
@@ -82,19 +104,19 @@ MONGO_DB = os.getenv("MONGO_DB", "saneamento")
 MONGO_TIMEOUT_MS = int(os.getenv("MONGO_TIMEOUT_MS", "3000"))
 
 _SEED_DADOS_OPERACIONAIS = [
-    {"ano": 2019, "periodo": "12M", "agua": {"indice_atendimento_percentual": 0.97},  "esgoto": {"indice_atendimento_percentual": 0.82},  "indice_perda_agua": 28.5, "populacao": 6000000},
-    {"ano": 2020, "periodo": "12M", "agua": {"indice_atendimento_percentual": 0.975}, "esgoto": {"indice_atendimento_percentual": 0.835}, "indice_perda_agua": 27.9, "populacao": 6050000},
-    {"ano": 2021, "periodo": "12M", "agua": {"indice_atendimento_percentual": 0.98},  "esgoto": {"indice_atendimento_percentual": 0.85},  "indice_perda_agua": 27.2, "populacao": 6100000},
-    {"ano": 2022, "periodo": "12M", "agua": {"indice_atendimento_percentual": 0.985}, "esgoto": {"indice_atendimento_percentual": 0.865}, "indice_perda_agua": 26.4, "populacao": 6150000},
-    {"ano": 2023, "periodo": "12M", "agua": {"indice_atendimento_percentual": 0.988}, "esgoto": {"indice_atendimento_percentual": 0.875}, "indice_perda_agua": 25.9, "populacao": 6200000},
-    {"ano": 2024, "periodo": "12M", "agua": {"indice_atendimento_percentual": 0.99},  "esgoto": {"indice_atendimento_percentual": 0.885}, "indice_perda_agua": 25.2, "populacao": 6250000},
+    {"ano": 2019, "periodo": "12M2019", "agua": {"indice_atendimento_percentual": 0.9717}, "esgoto": {"indice_atendimento_percentual": 0.6268}, "indice_perda_agua": 28.5, "populacao": 5738000},
+    {"ano": 2020, "periodo": "12M2020", "agua": {"indice_atendimento_percentual": 0.9745}, "esgoto": {"indice_atendimento_percentual": 0.6471}, "indice_perda_agua": 27.9, "populacao": 5829000},
+    {"ano": 2021, "periodo": "12M2021", "agua": {"indice_atendimento_percentual": 0.9771}, "esgoto": {"indice_atendimento_percentual": 0.6709}, "indice_perda_agua": 27.2, "populacao": 5921000},
+    {"ano": 2022, "periodo": "12M2022", "agua": {"indice_atendimento_percentual": 0.9783}, "esgoto": {"indice_atendimento_percentual": 0.7073}, "indice_perda_agua": 26.4, "populacao": 5972000},
+    {"ano": 2023, "periodo": "12M2023", "agua": {"indice_atendimento_percentual": 0.9804}, "esgoto": {"indice_atendimento_percentual": 0.7333}, "indice_perda_agua": 25.9, "populacao": 6058000},
+    {"ano": 2024, "periodo": "12M2024", "agua": {"indice_atendimento_percentual": 0.9819}, "esgoto": {"indice_atendimento_percentual": 0.7399}, "indice_perda_agua": 25.2, "populacao": 6145000},
 ]
 
 
 def _init_db():
     """Conecta ao MongoDB real; se indisponível usa mongomock em memória com seed."""
     try:
-        client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=min(MONGO_TIMEOUT_MS, 1500))
+        client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=MONGO_TIMEOUT_MS)
         client.admin.command("ping")
         print("MongoDB conectado.")
         return client[MONGO_DB]
@@ -218,8 +240,11 @@ def login():
     data = request.get_json() or {}
     user = data.get("username")
     pw = data.get("password")
-    if user == os.getenv("ADMIN_USER", "admin") and pw == os.getenv("ADMIN_PASSWORD", "admin123"):
-        token = create_access_token(identity=user)
+    admin_user = os.getenv("ADMIN_USER", "admin")
+    admin_email = os.getenv("ADMIN_EMAIL", "")
+    admin_pw = os.getenv("ADMIN_PASSWORD", "admin123")
+    if (user in (admin_user, admin_email)) and pw == admin_pw:
+        token = create_access_token(identity=admin_user)
         return jsonify({"access_token": token})
     return jsonify({"message": "Credenciais inválidas"}), 401
 
@@ -243,21 +268,23 @@ def health():
 # -------------------- DADOS HISTÓRICOS --------------------
 @app.get("/api/dados_historicos")
 def dados_historicos():
+    # periodo param mantido por compatibilidade de URL, mas não filtra —
+    # dados reais usam "12M{ano}" (ex: "12M2019"), não "12M".
     periodo = request.args.get("periodo", "12M")
     coll = db["dados_operacionais"]
-    docs = list(coll.find({"periodo": periodo}).sort("ano", 1))
+    docs = list(coll.find({}).sort("ano", 1))
     if not docs:
-        # fallback simples (seed)
+        # fallback simples (seed) — só usado se o banco estiver vazio
         seed = [
-            {"ano": 2019, "periodo": periodo, "agua":{"indice_atendimento_percentual":0.97}, "esgoto":{"indice_atendimento_percentual":0.82}, "indice_perda_agua":28.5, "populacao":6000000},
-            {"ano": 2020, "periodo": periodo, "agua":{"indice_atendimento_percentual":0.975}, "esgoto":{"indice_atendimento_percentual":0.835}, "indice_perda_agua":27.9, "populacao":6050000},
-            {"ano": 2021, "periodo": periodo, "agua":{"indice_atendimento_percentual":0.98}, "esgoto":{"indice_atendimento_percentual":0.85}, "indice_perda_agua":27.2, "populacao":6100000},
-            {"ano": 2022, "periodo": periodo, "agua":{"indice_atendimento_percentual":0.985}, "esgoto":{"indice_atendimento_percentual":0.865}, "indice_perda_agua":26.4, "populacao":6150000},
-            {"ano": 2023, "periodo": periodo, "agua":{"indice_atendimento_percentual":0.988}, "esgoto":{"indice_atendimento_percentual":0.875}, "indice_perda_agua":25.9, "populacao":6200000},
-            {"ano": 2024, "periodo": periodo, "agua":{"indice_atendimento_percentual":0.99}, "esgoto":{"indice_atendimento_percentual":0.885}, "indice_perda_agua":25.2, "populacao":6250000},
+            {"ano": 2019, "periodo": "12M2019", "agua":{"indice_atendimento_percentual":0.9717}, "esgoto":{"indice_atendimento_percentual":0.6268}, "indice_perda_agua":28.5, "populacao":5738000},
+            {"ano": 2020, "periodo": "12M2020", "agua":{"indice_atendimento_percentual":0.9745}, "esgoto":{"indice_atendimento_percentual":0.6471}, "indice_perda_agua":27.9, "populacao":5829000},
+            {"ano": 2021, "periodo": "12M2021", "agua":{"indice_atendimento_percentual":0.9771}, "esgoto":{"indice_atendimento_percentual":0.6709}, "indice_perda_agua":27.2, "populacao":5921000},
+            {"ano": 2022, "periodo": "12M2022", "agua":{"indice_atendimento_percentual":0.9783}, "esgoto":{"indice_atendimento_percentual":0.7073}, "indice_perda_agua":26.4, "populacao":5972000},
+            {"ano": 2023, "periodo": "12M2023", "agua":{"indice_atendimento_percentual":0.9804}, "esgoto":{"indice_atendimento_percentual":0.7333}, "indice_perda_agua":25.9, "populacao":6058000},
+            {"ano": 2024, "periodo": "12M2024", "agua":{"indice_atendimento_percentual":0.9819}, "esgoto":{"indice_atendimento_percentual":0.7399}, "indice_perda_agua":25.2, "populacao":6145000},
         ]
         coll.insert_many(seed)
-        docs = list(coll.find({"periodo": periodo}).sort("ano", 1))
+        docs = list(coll.find({}).sort("ano", 1))
 
     anos = [d["ano"] for d in docs]
     agua_cov = [round(float(d["agua"]["indice_atendimento_percentual"])*100, 2) for d in docs]
@@ -591,20 +618,23 @@ def previsoes_futuras():
     
     try:
         # Carrega dados históricos
+        # NOTA: dados reais inseridos por inserir_dados_saneago.py usam "12M{ano}" (ex: "12M2019").
+        # A query por periodo="12M" nunca encontraria esses registros.
+        # Correção: buscar TODOS os registros anuais (sem filtro de periodo) e ordenar por ano.
         coll = db["dados_operacionais"]
-        docs = list(coll.find({"periodo": periodo}).sort("ano", 1))
+        docs = list(coll.find({}).sort("ano", 1))
         if not docs:
-            # fallback simples (seed)
+            # fallback com dados reais Saneago — só usado se o banco estiver vazio
             seed = [
-                {"ano": 2019, "periodo": periodo, "agua":{"indice_atendimento_percentual":0.97}, "esgoto":{"indice_atendimento_percentual":0.82}, "indice_perda_agua":28.5, "populacao":6000000},
-                {"ano": 2020, "periodo": periodo, "agua":{"indice_atendimento_percentual":0.975}, "esgoto":{"indice_atendimento_percentual":0.835}, "indice_perda_agua":27.9, "populacao":6050000},
-                {"ano": 2021, "periodo": periodo, "agua":{"indice_atendimento_percentual":0.98}, "esgoto":{"indice_atendimento_percentual":0.85}, "indice_perda_agua":27.2, "populacao":6100000},
-                {"ano": 2022, "periodo": periodo, "agua":{"indice_atendimento_percentual":0.985}, "esgoto":{"indice_atendimento_percentual":0.865}, "indice_perda_agua":26.4, "populacao":6150000},
-                {"ano": 2023, "periodo": periodo, "agua":{"indice_atendimento_percentual":0.988}, "esgoto":{"indice_atendimento_percentual":0.875}, "indice_perda_agua":25.9, "populacao":6200000},
-                {"ano": 2024, "periodo": periodo, "agua":{"indice_atendimento_percentual":0.99}, "esgoto":{"indice_atendimento_percentual":0.885}, "indice_perda_agua":25.2, "populacao":6250000},
+                {"ano": 2019, "periodo": "12M2019", "agua":{"indice_atendimento_percentual":0.9717}, "esgoto":{"indice_atendimento_percentual":0.6268}, "indice_perda_agua":28.5, "populacao":5738000},
+                {"ano": 2020, "periodo": "12M2020", "agua":{"indice_atendimento_percentual":0.9745}, "esgoto":{"indice_atendimento_percentual":0.6471}, "indice_perda_agua":27.9, "populacao":5829000},
+                {"ano": 2021, "periodo": "12M2021", "agua":{"indice_atendimento_percentual":0.9771}, "esgoto":{"indice_atendimento_percentual":0.6709}, "indice_perda_agua":27.2, "populacao":5921000},
+                {"ano": 2022, "periodo": "12M2022", "agua":{"indice_atendimento_percentual":0.9783}, "esgoto":{"indice_atendimento_percentual":0.7073}, "indice_perda_agua":26.4, "populacao":5972000},
+                {"ano": 2023, "periodo": "12M2023", "agua":{"indice_atendimento_percentual":0.9804}, "esgoto":{"indice_atendimento_percentual":0.7333}, "indice_perda_agua":25.9, "populacao":6058000},
+                {"ano": 2024, "periodo": "12M2024", "agua":{"indice_atendimento_percentual":0.9819}, "esgoto":{"indice_atendimento_percentual":0.7399}, "indice_perda_agua":25.2, "populacao":6145000},
             ]
             coll.insert_many(seed)
-            docs = list(coll.find({"periodo": periodo}).sort("ano", 1))
+            docs = list(coll.find({}).sort("ano", 1))
         
         # Extrai dados históricos (acesso defensivo — campos podem estar ausentes)
         anos_historico = [d["ano"] for d in docs]
@@ -1123,7 +1153,8 @@ def gerar_telemetria_simulada():
     incluir_anomalias = bool(data.get("incluir_anomalias", True))
     intervalo_minutos = max(1, min(int(data.get("intervalo_minutos", 60)), 1440))
     tempo_real = bool(data.get("tempo_real", False))
-    inserir_banco = bool(data.get("inserir_banco", True))
+    preview = bool(data.get("preview", False))
+    inserir_banco = False if preview else bool(data.get("inserir_banco", True))
     # PI 04 — O5: reprodutibilidade
     seed = data.get("seed", None)
     if seed is not None:
@@ -1166,7 +1197,7 @@ def gerar_telemetria_simulada():
             "inseridos_banco": inseridos if inserir_banco else 0,
             "erros_insercao": erros if inserir_banco else 0,
             "metadata": resultado.get("metadata"),
-            "registros": registros if not inserir_banco else None,
+            "registros": registros if (not inserir_banco or preview) else [],
         })
         
     except Exception as e:
@@ -1295,24 +1326,29 @@ def treinar_modelo_temporal():
     """
     data = request.get_json(silent=True) or {}
     model_name = data.get("model_name", "rf")
-    n_splits = int(data.get("n_splits", 3))
+    n_splits = int(data.get("n_splits", 5))
     random_state = int(data.get("random_state", 42))
-
-    try:
-        simulador = SimuladorSaneamentoV2(db, usar_paralelo=True)
-        df = simulador.carregar_dados_historicos()
-    except Exception as e:
-        return jsonify({"error": f"Erro ao carregar dados: {str(e)}"}), 500
+    usar_dados_reais = data.get("usar_dados_reais", True)
 
     try:
         t0 = time.time()
-        resultado = treinar_com_validacao_temporal(
-            df=df,
-            model_name=model_name,
-            n_splits=n_splits,
-            random_state=random_state,
-            mongo_db=db,
-        )
+        if usar_dados_reais:
+            resultado = treinar_com_dados_reais(
+                mongo_db=db,
+                model_name=model_name,
+                n_splits=n_splits,
+                random_state=random_state,
+            )
+        else:
+            simulador = SimuladorSaneamentoV2(db, usar_paralelo=True)
+            df = simulador.carregar_dados_historicos()
+            resultado = treinar_com_validacao_temporal(
+                df=df,
+                model_name=model_name,
+                n_splits=n_splits,
+                random_state=random_state,
+                mongo_db=db,
+            )
         resultado["tempo_execucao_s"] = round(time.time() - t0, 3)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
@@ -1360,6 +1396,14 @@ def detectar_anomalias_endpoint():
     """
     data = request.get_json(silent=True) or {}
     registros = data.get("registros")
+
+    # Alternativa: buscar os últimos N registros do banco
+    if not registros and data.get("usar_telemetria_db"):
+        n = int(data.get("n_registros", 200))
+        registros = list(db["telemetria_pressao"].find({}, {"_id": 0}).sort("timestamp", -1).limit(n))
+        if not registros:
+            return jsonify({"error": "Nenhum registro de telemetria no banco. Gere dados primeiro."}), 400
+
     if not registros or not isinstance(registros, list):
         return jsonify({"error": "'registros' é obrigatório e deve ser uma lista"}), 400
 

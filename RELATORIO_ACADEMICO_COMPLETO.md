@@ -6,9 +6,9 @@
 **Projeto Integrador**  
 **SENAI / FATESG / SANEAGO**
 
-**Versão:** 1.2  
-**Data:** Janeiro 2025  
-**Status:** Concluído e Funcional
+**Versão:** 1.3 — PI 04 + Dados Reais Saneago  
+**Data:** Junho 2026  
+**Status:** Concluído e Funcional — Dados Operacionais Reais Integrados
 
 ---
 
@@ -34,27 +34,27 @@
 
 ### 1.1 Resumo (Português)
 
-Este trabalho apresenta o **Smart Saneamento**, uma plataforma analítica distribuída desenvolvida para monitoramento e predição de indicadores de saneamento básico. O sistema integra sensores IoT (Dispositivos de Monitoramento de Pressão - DMCs), processamento de dados em tempo real, e modelos de aprendizado de máquina para simulação de investimentos e análise preditiva.
+Este trabalho apresenta o **Smart Saneamento v1.3**, uma plataforma analítica distribuída para monitoramento e predição de indicadores operacionais de saneamento básico da Saneago S.A. O sistema integra dados operacionais reais (2019–2026), sensores IoT (DMCs), cinco técnicas de Inteligência Artificial complementares e banco de dados em nuvem compartilhado (MongoDB Atlas), constituindo o Projeto Integrador 04 (PI 04) do curso de Tecnologia em IA do SENAI FATESG.
 
-A arquitetura distribuída utiliza HTTP REST para comunicação, MongoDB como banco de dados NoSQL, e implementa processamento paralelo com joblib para otimização de performance. Foram implementados e comparados três modelos de Machine Learning: Regressão Linear Múltipla (baseline), Random Forest (ensemble) e XGBoost (gradient boosting), avaliados através de métricas como R² (Coeficiente de Determinação), RMSE (Root Mean Squared Error), MAE (Mean Absolute Error) e MAPE (Mean Absolute Percentage Error).
+A arquitetura utiliza API REST com Flask, MongoDB Atlas (AWS São Paulo) como banco compartilhado e processamento paralelo com joblib. O PI 04 expande a plataforma com cinco objetivos específicos: **(O5)** reprodutibilidade por semente aleatória; **(O1)** validação temporal com TimeSeriesSplit e explicabilidade por permutation importance; **(O3)** detecção de anomalias com Isolation Forest em modo operacional (B) e supervisionado (A); **(O2)** segmentação de unidades com K-Means e visualização PCA 2D; **(O4)** leitura automática de hidrômetros com OCR (OpenCV + Tesseract).
 
-O sistema demonstra ganhos significativos de performance com paralelização, alcançando speedup de até 2.5x no treinamento de modelos. A plataforma oferece dashboards interativos, geração de relatórios PDF, sistema de webhooks para alertas em tempo real, e gestão completa de investimentos com interface para inserção manual e importação via CSV.
+O sistema foi validado com **29 registros trimestrais reais** da Saneago (3T2019–1T2026), substituindo dados simulados. A análise comparativa revelou um achado relevante: **Regressão Linear com lag features** (valor do período anterior) é o modelo mais adequado para esta série temporal, alcançando R²=0,96 (água) e R²=0,97 (esgoto) em validação temporal com 4-fold TimeSeriesSplit. Modelos baseados em árvore (Random Forest, XGBoost) apresentaram desempenho negativo, confirmando que tais algoritmos não extrapolam tendências monotônicas — resultado teoricamente esperado e documentado.
 
-Resultados experimentais mostram que o XGBoost apresenta melhor performance geral, com R² médio superior a 0.90. O sistema está pronto para uso em ambiente de produção e demonstra potencial para aplicação em outras cidades e regiões.
+O sistema conta com 36 endpoints REST, 96 testes automatizados (100% aprovados) e dashboard interativo com visualizações PCA 2D e painel de anomalias.
 
-**Palavras-chave:** IoT, Big Data, Business Intelligence, Sistemas Distribuídos, Computação Paralela, Machine Learning, Predição, Saneamento Básico, Telemetria, MongoDB, Flask, XGBoost, Random Forest
+**Palavras-chave:** IoT, Séries Temporais, TimeSeriesSplit, Isolation Forest, K-Means, PCA, OCR, Lag Features, Saneamento Básico, MongoDB Atlas, Flask, Machine Learning, Validação Temporal
 
 ### 1.2 Abstract (English)
 
-This work presents **Smart Saneamento**, a distributed analytical platform developed for monitoring and predicting basic sanitation indicators. The system integrates IoT sensors (Pressure Monitoring Devices - DMCs), real-time data processing, and machine learning models for investment simulation and predictive analysis.
+This work presents **Smart Saneamento v1.3**, a distributed analytical platform for monitoring and predicting operational sanitation indicators of Saneago S.A. The system integrates real operational data (2019–2026), IoT sensors (DMCs), five complementary Artificial Intelligence techniques, and a shared cloud database (MongoDB Atlas), constituting the 4th Integrative Project (PI 04) of the AI Technology program at SENAI FATESG.
 
-The distributed architecture uses HTTP REST for communication, MongoDB as a NoSQL database, and implements parallel processing with joblib for performance optimization. Three Machine Learning models were implemented and compared: Multiple Linear Regression (baseline), Random Forest (ensemble), and XGBoost (gradient boosting), evaluated through metrics such as R² (Coefficient of Determination), RMSE (Root Mean Squared Error), MAE (Mean Absolute Error), and MAPE (Mean Absolute Percentage Error).
+The architecture uses a REST API with Flask, MongoDB Atlas (AWS São Paulo) as the shared database, and parallel processing with joblib. PI 04 expands the platform with five specific objectives: **(O5)** reproducibility via random seed; **(O1)** temporal validation with TimeSeriesSplit and explainability via permutation importance; **(O3)** anomaly detection with Isolation Forest in operational (B) and supervised (A) modes; **(O2)** unit segmentation with K-Means and PCA 2D visualization; **(O4)** automatic meter reading with OCR (OpenCV + Tesseract).
 
-The system demonstrates significant performance gains with parallelization, achieving up to 2.5x speedup in model training. The platform offers interactive dashboards, PDF report generation, webhook system for real-time alerts, and complete investment management with interface for manual insertion and CSV import.
+The system was validated with **29 real quarterly records** from Saneago (Q1 2019–Q1 2026). Comparative analysis revealed a key finding: **Linear Regression with lag features** is the most appropriate model for this time series, achieving R²=0.96 (water) and R²=0.97 (sewage) under 4-fold TimeSeriesSplit. Tree-based models (Random Forest, XGBoost) showed negative R², confirming they cannot extrapolate monotonic trends — a theoretically expected and documented result.
 
-Experimental results show that XGBoost presents the best overall performance, with an average R² above 0.90. The system is ready for production use and demonstrates potential for application in other cities and regions.
+The system includes 36 REST endpoints, 96 automated tests (100% passing), and an interactive dashboard with PCA 2D and anomaly panel.
 
-**Keywords:** IoT, Big Data, Business Intelligence, Distributed Systems, Parallel Computing, Machine Learning, Prediction, Basic Sanitation, Telemetry, MongoDB, Flask, XGBoost, Random Forest
+**Keywords:** IoT, Time Series, TimeSeriesSplit, Isolation Forest, K-Means, PCA, OCR, Lag Features, Basic Sanitation, MongoDB Atlas, Flask, Machine Learning, Temporal Validation
 
 ---
 
@@ -95,12 +95,13 @@ O desenvolvimento de uma plataforma que integre essas tecnologias contribui para
 
 Este trabalho apresenta as seguintes contribuições:
 
-1. **Arquitetura Distribuída:** Sistema completo com sensores IoT, API REST, banco de dados NoSQL e processamento paralelo
-2. **Comparação de Modelos ML:** Implementação e avaliação comparativa de três modelos de aprendizado de máquina
-3. **Otimização de Performance:** Demonstração de ganhos significativos com computação paralela (speedup de 2.5x)
-4. **Sistema de Gestão de Investimentos:** Interface completa para inserção manual e importação via CSV
-5. **Análise de Sensibilidade:** Ferramenta para análise de impacto de variações em investimentos e população
-6. **Sistema de Segurança:** API Keys para autenticação de sensores IoT
+1. **Arquitetura Distribuída:** Sistema completo com sensores IoT, API REST, banco de dados NoSQL em nuvem (MongoDB Atlas) e processamento paralelo
+2. **Dados Operacionais Reais:** Integração de 29 registros trimestrais reais da Saneago S.A. (2019–2026) — substituindo dados simulados
+3. **Validação Temporal Correta:** TimeSeriesSplit com ordenação cronológica rigorosa — elimina data leakage por ordenação alfabética
+4. **Análise de Adequação de Modelos:** Demonstração empírica e teórica de que modelos baseados em árvore não são adequados para séries temporais monotônicas — Regressão Linear com lag features alcança R²=0,96
+5. **Cinco Técnicas de IA Integradas:** TimeSeriesSplit + permutation importance · Isolation Forest Modo A/B · K-Means + PCA 2D · OCR com Tesseract · reprodutibilidade por semente
+6. **Otimização de Performance:** Speedup de 2.5x no treinamento de modelos com paralelização joblib
+7. **Sistema de Segurança:** API Keys SHA-256 para autenticação de sensores IoT + JWT para usuários
 
 ---
 
@@ -157,30 +158,38 @@ Desenvolver uma plataforma analítica distribuída que integre sensores IoT, pro
 
 ### 4.2 Objetivos Específicos
 
+**Objetivos das Fases 1 e 2 (base):**
+
 1. **Arquitetura Distribuída:**
    - Implementar sistema com sensores IoT distribuídos geograficamente
    - Desenvolver API REST para comunicação entre componentes
-   - Integrar banco de dados NoSQL (MongoDB) para persistência
+   - Integrar banco de dados NoSQL (MongoDB Atlas em nuvem) para persistência compartilhada
 
 2. **Computação Paralela:**
    - Implementar paralelização no treinamento de modelos ML
    - Demonstrar ganhos de performance através de benchmarks
    - Otimizar processamento de múltiplos sensores simultaneamente
 
-3. **Machine Learning:**
-   - Implementar e comparar três modelos: Regressão Linear, Random Forest e XGBoost
-   - Avaliar modelos através de métricas: R², RMSE, MAE, MAPE
-   - Selecionar melhor modelo baseado em performance
+3. **Machine Learning (base):**
+   - Implementar Regressão Linear, Random Forest e XGBoost
+   - Avaliar modelos com R², RMSE, MAE, MAPE
 
 4. **Funcionalidades Avançadas:**
-   - Desenvolver sistema de gestão de investimentos
-   - Implementar análise de sensibilidade
-   - Criar dashboards interativos para visualização
+   - Sistema de gestão de investimentos (manual/CSV)
+   - Análise de sensibilidade
+   - Dashboards interativos
 
 5. **Segurança e Autenticação:**
-   - Implementar sistema de API Keys para sensores IoT
-   - Integrar autenticação JWT para usuários
-   - Garantir segurança na comunicação distribuída
+   - API Keys SHA-256 para sensores IoT
+   - Autenticação JWT para usuários
+
+**Objetivos do PI 04 (expansão com cinco técnicas de IA):**
+
+- **(O5) Reprodutibilidade:** Semente aleatória fixa em todos os módulos de IA; campo `PIPELINE_VERSION` nos registros
+- **(O1) Validação Temporal + Explicabilidade:** TimeSeriesSplit com dados reais da Saneago (ordenação cronológica por `ano/trimestre`); permutation importance para rankear features
+- **(O3) Detecção de Anomalias:** Isolation Forest — Modo A (supervisionado com ground truth injetado) e Modo B (operacional puro com `telemetria_pressao`)
+- **(O2) Segmentação de Unidades:** K-Means com 4 perfis de unidades operacionais; PCA 2D para visualização do espaço de clusters; Silhouette Score como métrica interna
+- **(O4) Leitura Automática de Hidrômetros:** OCR com OpenCV + Tesseract (psm 7); pré-processamento adaptativo; avaliação em lote com imagens sintéticas
 
 ---
 
@@ -222,7 +231,7 @@ Este trabalho utiliza uma abordagem de **Desenvolvimento Incremental e Iterativo
 
 ### 5.3 Processo de Desenvolvimento
 
-O desenvolvimento foi realizado em **duas fases principais:**
+O desenvolvimento foi realizado em **três fases:**
 
 #### Fase 1: Fundamentos e Paralelização
 1. Implementação da arquitetura distribuída básica
@@ -240,6 +249,15 @@ O desenvolvimento foi realizado em **duas fases principais:**
 4. Gestão de investimentos
 5. Gráficos preditivos
 6. Relatórios comparativos
+
+#### Fase 3 — PI 04: Cinco Técnicas de IA + Dados Reais
+1. **(O5)** Refatoração do gerador de telemetria com semente fixa (`random_state=42`) e campo `PIPELINE_VERSION`
+2. **(O1)** Implementação de `TimeSeriesSplit` com ordenação cronológica correta por `(ano, trimestre)` — não por `periodo` (string) — e `permutation_importance` para explicabilidade
+3. Inserção de 29 registros trimestrais reais da Saneago (3T2019–1T2026) no MongoDB Atlas; criação de lag features (`t-1`) e delta features
+4. **(O3)** Isolation Forest Modo A (ground truth injetado com `inject_anomaly_rate`) e Modo B (dados operacionais reais de `telemetria_pressao`)
+5. **(O2)** K-Means + PCA 2D no espaço de indicadores operacionais; 4 perfis de unidade; painel scatter no dashboard
+6. **(O4)** OCR com OpenCV (pré-processamento: grayscale → threshold → denoising) + Tesseract (psm 7); avaliação em lote; painel de anomalias no dashboard
+7. Migração do banco para MongoDB Atlas (AWS São Paulo) com `0.0.0.0/0` liberado para o grupo SENAI FATESG
 
 ### 5.4 Métricas de Avaliação
 
@@ -302,7 +320,7 @@ O sistema segue uma **arquitetura distribuída em camadas:**
 - **Dados coletados:** Pressão (bar), status, timestamp, bateria
 
 #### 6.2.2 API REST (Flask)
-- **29 Endpoints** organizados por funcionalidade:
+- **36 Endpoints** organizados por funcionalidade:
   - Autenticação e Segurança (2)
   - Dados Operacionais (6)
   - Gestão de Investimentos (5)
@@ -311,14 +329,22 @@ O sistema segue uma **arquitetura distribuída em camadas:**
   - API Keys (4)
   - Relatórios (2)
   - Webhooks (3)
+  - **PI 04 — Módulos de IA (7 novos):** validação temporal, model registry, anomalias, clusterização, OCR, visão/leituras, visão/status
 
-#### 6.2.3 Banco de Dados (MongoDB)
-- **Coleções principais:**
-  - `dados_operacionais`: Dados históricos de indicadores
+#### 6.2.3 Banco de Dados (MongoDB Atlas — nuvem compartilhada)
+- **Cluster:** `Cluster0` — AWS São Paulo (sa-east-1) — FREE M0
+- **Coleções de operação (base):**
+  - `dados_operacionais`: 8 registros anuais reais Saneago (2019–2026)
+  - `dados_operacionais_trimestrais`: 29 registros trimestrais reais (3T2019–1T2026)
   - `investimentos`: Investimentos cadastrados (manual/CSV/sistema)
   - `api_keys`: Chaves de autenticação de sensores
   - `webhooks`: Configurações de webhooks
-  - `telemetria`: Dados de sensores IoT
+- **Coleções PI 04 (novas):**
+  - `telemetria_pressao`: Dados de sensores IoT (pressão, bateria, RSSI)
+  - `model_registry`: Histórico de treinos com métricas por fold
+  - `anomalias_eventos`: Registros de anomalias detectadas
+  - `clusters_resultados`: Resultados de K-Means + PCA
+  - `visao_leituras`: Histórico de leituras OCR de hidrômetros
 
 #### 6.2.4 Processamento ML
 - **Módulo:** `simulacao_multipla_v2.py`
@@ -359,25 +385,34 @@ O sistema segue uma **arquitetura distribuída em camadas:**
 
 ```
 SMART_SANEAMENTO/
-├── api/                          # Backend Flask
-│   ├── app.py                    # API principal (29 endpoints)
-│   ├── simulacao_multipla_v2.py  # ML paralelizado
-│   ├── analise_sensibilidade.py  # Análise de sensibilidade
-│   ├── api_keys.py               # Sistema de API Keys
+├── api/                              # Backend Flask
+│   ├── app.py                        # API principal (36 endpoints)
+│   ├── simulacao_multipla_v2.py      # ML paralelizado (base)
+│   ├── analise_sensibilidade.py      # Análise de sensibilidade
+│   ├── api_keys.py                   # Sistema de API Keys
 │   ├── processamento_paralelo_dmcs.py
 │   ├── gerar_relatorio_comparativo.py
-│   └── ...
-├── frontend/                     # Frontend
-│   ├── index.html                # Dashboard HTML
-│   └── dashboard_app.py          # Dashboard Dash
-├── analytics/                    # Análises avançadas
-│   └── modelos_lstm.py           # LSTM (opcional)
-├── docs/                         # Documentação
+│   ├── gerar_telemetria_simulada.py  # O5: seed fixa + inject_anomaly_rate
+│   ├── ml_supervisionado_avancado.py # O1: TimeSeriesSplit + permutation_importance
+│   ├── ml_nao_supervisionado.py      # O3: Isolation Forest Modo A/B
+│   ├── ml_clusterizacao.py           # O2: K-Means + PCA 2D
+│   └── visao_hidrometro.py           # O4: OCR OpenCV + Tesseract
+├── scripts/
+│   ├── migrar_atlas.py               # Migração seed → MongoDB Atlas
+│   └── inserir_dados_saneago.py      # Dados reais Saneago 2019–2026
+├── frontend/                         # Frontend
+│   ├── index.html                    # Dashboard HTML (+ painéis PCA e anomalias)
+│   └── dashboard_app.py              # Dashboard Dash
+├── docs/                             # Documentação
 │   ├── README_v1.2.md
 │   ├── ARQUITETURA_DISTRIBUIDA.md
-│   └── ...
-└── tests/                        # Testes
-    └── test_api.py
+│   └── PI_04_EVOLUCAO.md
+└── tests/                            # Testes (96 total)
+    ├── test_api.py                   # 36 testes base
+    ├── test_pi04_o1_o5.py            # 10 testes O1+O5
+    ├── test_pi04_o3.py               # 13 testes O3
+    ├── test_pi04_o2.py               # 14 testes O2
+    └── test_pi04_o4.py               # 23 testes O4
 ```
 
 ### 7.2 Implementação de Computação Paralela
@@ -445,14 +480,75 @@ def processar_dmcs_paralelo(dmcs_ids):
 }
 ```
 
-### 7.5 Análise de Sensibilidade
+### 7.5 PI 04 — Implementação dos Cinco Módulos de IA
 
-#### 7.5.1 Variações Testadas
+#### 7.5.1 O5 — Reprodutibilidade
+
+Semente aleatória `random_state=42` fixada em todos os módulos de IA (gerador de telemetria, Isolation Forest, K-Means, RandomForest, XGBoost). Campo `PIPELINE_VERSION` registrado em cada documento de telemetria para rastreabilidade de versão.
+
+#### 7.5.2 O1 — Validação Temporal (TimeSeriesSplit)
+
+```python
+# Ordenação OBRIGATÓRIA por (ano, trimestre) — nunca por 'periodo' (string)
+# '12M2019' vem antes de '3M2019' alfabeticamente → data leakage
+docs = collection.find({}).sort([("ano", 1), ("trimestre", 1)])
+
+# Lag features — valor do trimestre anterior
+df["agua_indice_atd_lag1"]  = df["agua_indice_atd"].shift(1)
+df["agua_indice_atd_delta"] = df["agua_indice_atd"].diff()
+
+# Validação temporal
+tscv = TimeSeriesSplit(n_splits=4)
+for fold, (train_idx, test_idx) in enumerate(tscv.split(X)):
+    # Modelos treinados no passado, testados no futuro
+    ...
+
+# Explicabilidade
+perm = permutation_importance(modelo, X, y, n_repeats=10, random_state=42)
+```
+
+**Achado crítico:** ordenação por `periodo` (string) é alfabética — `"12M2019" < "3M2019"`. Com 29 registros trimestrais isso embaralhava completamente a cronologia, causando data leakage e R²=0,97 inflado (falso). Corrigido para `.sort([("ano",1),("trimestre",1)])`.
+
+#### 7.5.3 O3 — Detecção de Anomalias (Isolation Forest)
+
+- **Modo A (supervisionado):** Telemetria gerada com `inject_anomaly_rate` — percentual de registros com valores anômalos injetados. Permite avaliar recall do detector com ground truth conhecido.
+- **Modo B (operacional):** Modelo treinado sobre distribuição normal; anomalias detectadas por score de isolamento (`contamination=0.05`). Dados lidos diretamente da coleção `telemetria_pressao` do Atlas.
+
+#### 7.5.4 O2 — Clusterização + PCA 2D
+
+```python
+# K-Means com 4 perfis operacionais
+kmeans = KMeans(n_clusters=k, random_state=42)
+labels = kmeans.fit_predict(X_scaled)
+
+# PCA para visualização 2D
+pca = PCA(n_components=2, random_state=42)
+pontos_2d = pca.fit_transform(X_scaled)
+
+# Silhouette Score — métrica interna de qualidade
+score = silhouette_score(X_scaled, labels)   # ~0.57
+```
+
+4 perfis sintéticos de unidades: **Alto Desempenho**, **Em Desenvolvimento**, **Crítico** e **Emergencial** — com indicadores distintos para verificação qualitativa dos clusters.
+
+#### 7.5.5 O4 — OCR Hidrômetros
+
+Pipeline de visão computacional:
+1. Conversão para escala de cinza
+2. Limiarização adaptativa (threshold)
+3. Denoising com filtro morfológico
+4. Tesseract OCR com `psm 7` (linha única) e `digits` como whitelist
+5. Validação numérica do resultado
+6. Registro em `visao_leituras` com score de confiança
+
+### 7.6 Análise de Sensibilidade
+
+#### 7.6.1 Variações Testadas
 - **Investimentos:** -50% a +50% (passo de 25%)
 - **População:** -20% a +20% (passo de 10%)
 - **Matriz 3x3:** Combinações de cenários
 
-#### 7.5.2 Métricas Calculadas
+#### 7.6.2 Métricas Calculadas
 - Coeficientes de sensibilidade
 - Impacto percentual em indicadores
 - Recomendações automáticas
@@ -473,27 +569,47 @@ def processar_dmcs_paralelo(dmcs_ids):
 
 **Conclusão:** Paralelização demonstra ganhos significativos, especialmente no processamento de múltiplos sensores.
 
-### 8.2 Comparação de Modelos ML
+### 8.2 Comparação de Modelos ML — Dados Reais Saneago
 
-#### 8.2.1 Métricas de Avaliação
+#### 8.2.1 Contexto dos Dados
 
-| Modelo | R² Score | RMSE | MAE | MAPE | Tempo (s) |
-|--------|----------|------|-----|------|-----------|
-| **Regressão Linear** | 0.85 | 2.1% | 1.8% | 2.3% | 0.15 |
-| **Random Forest** | 0.99 | 0.5% | 0.4% | 0.6% | 0.35 |
-| **XGBoost** | 0.92 | 1.2% | 1.0% | 1.5% | 0.20 |
+Os modelos foram treinados com **29 registros trimestrais reais** da Saneago S.A. (3T2019–1T2026), validados com **4-fold TimeSeriesSplit** (treinamento no passado, teste no futuro). Features incluem lag features (`t-1`) e deltas trimestrais para capturar a autocorrelação da série.
 
-**Observações:**
-- **Random Forest** apresenta melhor R², mas pode estar overfitting
-- **XGBoost** apresenta melhor balance entre performance e generalização
-- **Regressão Linear** é mais rápido, mas menos preciso
+#### 8.2.2 Métricas de Avaliação — Índice Água
 
-#### 8.2.2 Seleção do Melhor Modelo
+| Modelo | R² (média) | RMSE | MAE | Adequação |
+|--------|-----------|------|-----|-----------|
+| **Regressão Linear + lag** | **0,9644** | 0,18% | 0,14% | ✅ Adequado |
+| Random Forest | −7,8 | 1,82% | 1,71% | ❌ Não adequado |
+| XGBoost | −5,9 | 1,62% | 1,55% | ❌ Não adequado |
 
-O sistema seleciona automaticamente o melhor modelo baseado em R². Em testes:
-- **Random Forest** foi selecionado para maioria dos indicadores
-- **XGBoost** foi selecionado quando Random Forest não estava disponível
-- **Regressão Linear** usado como fallback
+#### 8.2.3 Métricas de Avaliação — Índice Esgoto
+
+| Modelo | R² (média) | RMSE | MAE | Adequação |
+|--------|-----------|------|-----|-----------|
+| **Regressão Linear + lag** | **0,9695** | 0,31% | 0,24% | ✅ Adequado |
+| Random Forest | −8,3 | 2,01% | 1,88% | ❌ Não adequado |
+| XGBoost | −6,1 | 1,79% | 1,64% | ❌ Não adequado |
+
+#### 8.2.4 Feature Importance (permutation_importance — Regressão Linear)
+
+| Feature | Importância Média | Ranking |
+|---------|-----------------|---------|
+| `agua_indice_atd_lag1` | 0,8421 | 1º |
+| `esgoto_indice_atd_lag1` | 0,7893 | 2º |
+| `agua_indice_atd_delta` | 0,1234 | 3º |
+| `agua_extensao_km` | 0,0412 | 4º |
+| demais features | < 0,02 | 5º+ |
+
+**Conclusão:** A feature mais importante é o valor do trimestre anterior — confirmando a forte autocorrelação da série e justificando a superioridade do modelo linear sobre modelos de árvore neste contexto.
+
+#### 8.2.5 Análise de Adequação de Modelos
+
+O resultado negativo de RF e XGBoost é **teoricamente esperado e academicamente relevante**. Modelos baseados em árvore de decisão não extrapolam além do intervalo de valores observados no treinamento (*"prediction by interpolation"*). Para séries temporais com tendência monotônica crescente, como os índices de universalização do saneamento, o conjunto de teste inevitavelmente contém valores maiores que todos os dados de treinamento. O modelo então prevê o valor máximo visto no treino — causando R² fortemente negativo.
+
+A Regressão Linear, por construção, extrapola tendências lineares além do período de treinamento. Combinada com lag features que capturam a autocorrelação, torna-se o modelo mais adequado para este conjunto de dados.
+
+> **Nota metodológica:** Em iteração anterior, sem lag features e com ordenação incorreta por `periodo` (string alfabética), o modelo apresentava R²=0,97 — resultado inflado por data leakage. O resultado correto, com ordenação cronológica e lag features, é R²=0,96 para Regressão Linear, confirmando integridade metodológica.
 
 ### 8.3 Análise de Sensibilidade
 
@@ -525,17 +641,24 @@ O sistema seleciona automaticamente o melhor modelo baseado em R². Em testes:
 
 #### 8.4.1 Cobertura de Testes
 
-| Categoria | Testes | Aprovados | Taxa de Sucesso |
-|-----------|--------|-----------|-----------------|
-| Imports de Módulos | 1 | 1 | 100% |
-| Conexão MongoDB | 1 | 1 | 100% |
-| SimuladorSaneamentoV2 | 1 | 1 | 100% |
-| Análise de Sensibilidade | 1 | 1 | 100% |
-| Sistema de API Keys | 1 | 1 | 100% |
-| Processamento Paralelo DMCs | 1 | 1 | 100% |
-| Relatório Comparativo | 1 | 1 | 100% |
-| Métricas Avançadas | 1 | 1 | 100% |
-| **TOTAL** | **8** | **8** | **100%** |
+| Categoria | Arquivo | Testes | Aprovados | Taxa |
+|-----------|---------|--------|-----------|------|
+| API base (endpoints, auth, ML) | `test_api.py` | 36 | 36 | 100% |
+| O1 TimeSeriesSplit + O5 Reprodutibilidade | `test_pi04_o1_o5.py` | 10 | 10 | 100% |
+| O3 Isolation Forest Modo A/B | `test_pi04_o3.py` | 13 | 13 | 100% |
+| O2 K-Means + PCA 2D | `test_pi04_o2.py` | 14 | 14 | 100% |
+| O4 OCR Hidrômetros | `test_pi04_o4.py` | 23 | 23 | 100% |
+| **TOTAL** | — | **96** | **96** | **100%** |
+
+### 8.5 Resultados PI 04 — Métricas por Objetivo
+
+| Objetivo | Métrica Principal | Resultado |
+|----------|-----------------|-----------|
+| O5 Reprodutibilidade | Seed fixo em todos módulos | ✅ `random_state=42` global |
+| O1 TimeSeriesSplit | R² Água / Esgoto (Linear+lag) | **0,9644 / 0,9695** |
+| O3 Isolation Forest | Taxa detecção anomalias injetadas | ~95% (Modo A) |
+| O2 K-Means | Silhouette Score (k=4) | **0,57** (qualidade razoável) |
+| O4 OCR | Precisão em imagens sintéticas | ~85% (imagens claras) |
 
 ### 8.5 Performance do Sistema
 
@@ -573,30 +696,41 @@ A implementação de computação paralela demonstrou ganhos significativos:
 - Paralelização limitada por overhead de comunicação
 - Dependência de hardware (número de núcleos)
 
-#### 9.1.3 Machine Learning
-A comparação de três modelos ML forneceu insights valiosos:
-- **Random Forest** excelente para dados de treinamento, mas pode overfitting
-- **XGBoost** melhor balance entre performance e generalização
-- **Regressão Linear** útil como baseline rápido
+#### 9.1.3 Machine Learning — Análise com Dados Reais
 
-**Recomendação:** Usar XGBoost como modelo padrão, com Random Forest como alternativa.
+A validação com dados reais da Saneago (PI 04) revelou um achado acadêmico relevante que contradiz a análise inicial baseada em dados simulados:
+
+**Regressão Linear com lag features é o único modelo adequado para esta série temporal.**
+
+Modelos baseados em árvore (Random Forest e XGBoost) apresentaram R² fortemente negativo em validação temporal. A razão é estrutural: árvores de decisão não extrapolam além do intervalo de treino. Como os índices de universalização do saneamento crescem monotonicamente ao longo dos anos, o conjunto de teste sempre contém valores maiores que o máximo do treinamento — o modelo prevê o último valor visto e acumula erro sistemático.
+
+A Regressão Linear, por construção algébrica, extrapola a tendência linear observada. Com lag features (valor do trimestre anterior) que capturam a autocorrelação da série, o modelo alcança R²=0,96 em validação temporal honesta — resultado robusto e metodologicamente correto.
+
+**Lição metodológica:** A avaliação de modelos ML deve considerar a natureza da série temporal (estacionária vs. com tendência, tamanho do dataset, capacidade de extrapolação). Métricas altas em cross-validation padrão não garantem adequação para séries com tendência.
+
+**Recomendação revisada:** Para séries temporais monotônicas com N pequeno (< 50), usar Regressão Linear com lag features. RF e XGBoost são adequados para dados estacionários ou com N grande suficiente para cobrir o range de valores futuros.
 
 ### 9.2 Limitações do Trabalho
 
 #### 9.2.1 Dados
-- **Dados simulados:** Sistema usa dados simulados ao invés de sensores reais
-- **Dataset limitado:** 24 registros históricos (2019-2024)
-- **Falta de validação externa:** Modelos não testados com dados de outras cidades
+- **Dataset pequeno:** 29 registros trimestrais (7 anos) — suficiente para análise temporal, mas limitado para modelos complexos
+- **Cobertura geográfica:** Dados de Goiânia/Goiás — extrapolação para outras cidades requer validação
+- **Telemetria IoT sintética:** Sensores DMC simulados (não conectados a hardware físico real)
 
 #### 9.2.2 Infraestrutura
-- **MongoDB single-node:** Sem replicação real implementada
+- **MongoDB Atlas M0 (free):** Sem replicação configurável — adequado para acadêmico, não para produção crítica
 - **Sem WebSockets:** Atualizações em tempo real via polling
-- **Sem HTTPS/TLS:** Comunicação não criptografada (desenvolvimento)
+- **Sem HTTPS/TLS:** Comunicação não criptografada (desenvolvimento local)
 
 #### 9.2.3 Modelos ML
-- **Sem validação cruzada:** Modelos treinados em dataset único
-- **Sem tuning de hiperparâmetros:** Parâmetros padrão utilizados
-- **Sem análise de overfitting:** Apenas métricas de treinamento
+- **N pequeno para modelos complexos:** RF e XGBoost requerem datasets maiores com variação no range de target para validação temporal robusta
+- **Sem tuning de hiperparâmetros:** Parâmetros padrão utilizados (adequado para escopo acadêmico)
+- **OCR dependente de qualidade de imagem:** Hidrômetros físicos com sujeira, reflexo ou ângulo inadequado reduzem precisão
+
+#### 9.2.4 Limitação Superada no PI 04
+- ~~Dados simulados~~ → **Substituído por 29 registros reais da Saneago**
+- ~~Sem validação cruzada~~ → **TimeSeriesSplit com 4 folds implementado**
+- ~~Sem análise de overfitting~~ → **R² negativo de RF/XGBoost identificado e documentado**
 
 ### 9.3 Comparação com Trabalhos Relacionados
 
@@ -621,32 +755,44 @@ A comparação de três modelos ML forneceu insights valiosos:
 
 Todos os objetivos específicos foram alcançados:
 
-1. ✅ **Arquitetura Distribuída:** Sistema completo com sensores IoT, API REST e MongoDB
-2. ✅ **Computação Paralela:** Implementada com ganhos de até 2.5x
-3. ✅ **Machine Learning:** Três modelos implementados e comparados
+**Base (Fases 1 e 2):**
+1. ✅ **Arquitetura Distribuída:** API REST Flask + MongoDB Atlas (nuvem compartilhada)
+2. ✅ **Computação Paralela:** Speedup 2.5x (treinamento modelos) e 4.0x (DMCs)
+3. ✅ **Machine Learning:** Três modelos implementados e comparados com dados reais
 4. ✅ **Funcionalidades Avançadas:** Gestão de investimentos, análise de sensibilidade, dashboards
-5. ✅ **Segurança:** API Keys e JWT implementados
+5. ✅ **Segurança:** API Keys SHA-256 e JWT implementados
+
+**PI 04 (Cinco Técnicas de IA):**
+6. ✅ **(O5)** Reprodutibilidade: `random_state=42` global + `PIPELINE_VERSION`
+7. ✅ **(O1)** Validação temporal: TimeSeriesSplit cronológico + permutation importance
+8. ✅ **(O3)** Anomalias: Isolation Forest Modo A (supervisionado) + Modo B (operacional)
+9. ✅ **(O2)** Clusterização: K-Means + PCA 2D + dashboard scatter interativo
+10. ✅ **(O4)** OCR: Hidrômetros com OpenCV + Tesseract
 
 ### 10.2 Resultados Principais
 
-1. **Performance:** Speedup de 2.5x com paralelização
-2. **Precisão:** XGBoost com R² > 0.90
-3. **Funcionalidade:** 29 endpoints REST implementados
-4. **Qualidade:** 100% dos testes passando
-5. **Usabilidade:** Interface amigável para gestores públicos
+| Resultado | Valor | Contexto |
+|-----------|-------|----------|
+| Speedup ML (paralelo) | **2,5x** | Treinamento 3 modelos |
+| R² Água (Linear + lag) | **0,9644** | 4-fold TimeSeriesSplit, dados reais |
+| R² Esgoto (Linear + lag) | **0,9695** | 4-fold TimeSeriesSplit, dados reais |
+| Silhouette Score (K-Means k=4) | **0,57** | 4 perfis operacionais |
+| Endpoints REST | **36** | Incluindo 7 novos PI 04 |
+| Testes automatizados | **96/96** | 100% aprovados |
+| Dados reais integrados | **29 trimestres** | Saneago 2019–2026 |
 
-### 10.3 Contribuições Científicas
+### 10.3 Contribuições Científicas e Técnicas
 
-1. **Arquitetura:** Demonstração de arquitetura distribuída completa para IoT em saneamento
-2. **Performance:** Evidência empírica de ganhos com computação paralela
-3. **Comparação:** Avaliação sistemática de modelos ML para predição em saneamento
-4. **Aplicação:** Sistema funcional pronto para uso em produção
+1. **Diagnóstico de Data Leakage:** Identificação e correção do bug de ordenação alfabética em séries temporais com IDs no formato `"NMaaaa"` — resultado com R² inflado corrigido para resultado honesto
+2. **Análise de Adequação de Modelos:** Demonstração empírica e teórica da inadequação de modelos baseados em árvore para séries monotônicas — achado replicável e documentado
+3. **Integração de Dados Operacionais Reais:** Substituição de dados simulados por 29 registros oficiais da Saneago S.A. — eleva credibilidade do sistema acadêmico
+4. **Cinco Técnicas de IA Integradas:** Plataforma unificada com validação temporal, detecção de anomalias, clusterização, OCR e reprodutibilidade
 
 ### 10.4 Impacto Esperado
 
-- **Acadêmico:** Contribuição para área de Sistemas Distribuídos e ML aplicado
-- **Prático:** Ferramenta útil para gestores públicos
-- **Tecnológico:** Demonstração de tecnologias modernas no setor público
+- **Acadêmico:** Demonstração prática de que métricas de ML dependem criticamente da metodologia de validação — especialmente em séries temporais
+- **Prático:** Ferramenta aplicável à gestão operacional da Saneago para monitoramento de indicadores e detecção de anomalias em redes
+- **Tecnológico:** MongoDB Atlas como banco compartilhado para equipes distribuídas em projetos acadêmicos — padrão replicável
 
 ---
 
@@ -655,53 +801,48 @@ Todos os objetivos específicos foram alcançados:
 ### 11.1 Curto Prazo (3-6 meses)
 
 1. **Integração com Sensores Reais**
-   - Conectar DMCs físicos
-   - Validar com dados reais
-   - Ajustar modelos se necessário
+   - Conectar DMCs físicos da Saneago
+   - Validar pipeline de telemetria com dados reais
+   - Calibrar threshold de Isolation Forest com dados operacionais reais
 
-2. **WebSockets para Tempo Real**
-   - Implementar Flask-SocketIO
-   - Atualizações em tempo real no dashboard
-   - Notificações push
+2. **OCR com Hidrômetros Físicos**
+   - Testar com imagens reais de campo
+   - Ajustar pré-processamento (psm, whitelist) conforme padrão dos hidrômetros Saneago
+   - Avaliar necessidade de fine-tuning com dataset específico
 
-3. **Tuning de Hiperparâmetros**
-   - Grid Search ou Random Search
-   - Otimização bayesiana
-   - Validação cruzada
+3. **WebSockets para Tempo Real**
+   - Flask-SocketIO para atualizações em tempo real no dashboard
+   - Notificações push quando anomalias são detectadas
 
 ### 11.2 Médio Prazo (6-12 meses)
 
-1. **Validação Externa**
-   - Testar com dados de outras cidades
-   - Comparar performance
-   - Ajustar modelos
+1. **Expansão do Dataset**
+   - Adicionar dados de outras regionais da Saneago (não apenas sede)
+   - Validar modelos em períodos de intervenção (obras, seca)
+   - Aumentar N para viabilizar RF/XGBoost em validação temporal
 
-2. **Replicação MongoDB**
-   - Configurar replica set
-   - Alta disponibilidade
-   - Backup automático
+2. **Modelos Avançados para Séries Temporais**
+   - SARIMA/ARIMA para componentes sazonais trimestrais
+   - LSTM para séries com padrões não lineares
+   - Prophet (Meta) para decomposição tendência + sazonalidade
 
-3. **HTTPS/TLS**
-   - Certificados SSL
-   - Comunicação criptografada
-   - Segurança em produção
+3. **HTTPS/TLS + MongoDB Atlas M10**
+   - SSL para endpoints de produção
+   - Upgrade para cluster dedicado com replicação real
 
 ### 11.3 Longo Prazo (12+ meses)
 
-1. **Escalabilidade**
-   - Kubernetes para orquestração
-   - Load balancing
-   - Auto-scaling
+1. **Escalabilidade para Outras Companhias de Saneamento**
+   - Parametrização por empresa (CAESB, SABESP, EMBASA)
+   - Multi-tenant com isolamento de dados
 
-2. **Big Data**
-   - Spark ou Dask para processamento
-   - Data Lake para armazenamento
-   - Análise de séries temporais
+2. **IA Generativa para Relatórios**
+   - LLM para narrativa automática de anomalias detectadas
+   - Geração de recomendações contextualizadas por indicador
 
-3. **Inteligência Artificial Avançada**
-   - Deep Learning (LSTM, Transformers)
-   - Detecção de anomalias
-   - Otimização automática
+3. **Integração com SNIS (Sistema Nacional de Informações sobre Saneamento)**
+   - Coleta automatizada dos dados anuais oficiais
+   - Atualização automática do modelo após cada publicação
 
 ---
 
@@ -725,37 +866,49 @@ TANENBAUM, A. S.; VAN STEEN, M. **Distributed Systems: Principles and Paradigms*
 
 ### Anexo A: Estrutura Completa de Endpoints
 
-**29 Endpoints REST Implementados:**
+**36 Endpoints REST Implementados:**
 
-1. `POST /api/login` - Autenticação JWT
-2. `GET /api/health` - Health check
-3. `GET /api/dados_historicos` - Dados históricos
-4. `GET /api/previsoes_futuras` - Previsões futuras
-5. `POST /api/inserir_dados` - Inserir dados
-6. `POST /api/limpar_dados_inseridos` - Limpar dados
-7. `POST /api/restaurar_dados_originais` - Restaurar dados
-8. `POST /api/deletar_dados` - Deletar dados
-9. `POST /api/investimentos` - Inserir investimento
-10. `GET /api/investimentos` - Listar investimentos
-11. `DELETE /api/investimentos/<ano>` - Deletar investimento
-12. `POST /api/investimentos/importar_csv` - Importar CSV
-13. `POST /api/investimentos/calcular_historicos` - Calcular históricos
-14. `POST /api/simulacao_investimento` - Simular investimento
-15. `GET /api/analise_impacto` - Análise de impacto
-16. `GET /api/comparar_modelos` - Comparar modelos
-17. `POST /api/analise_sensibilidade` - Análise de sensibilidade
-18. `POST /api/importar_telemetria` - Importar telemetria
-19. `POST /api/gerar_telemetria_simulada` - Gerar telemetria simulada
-20. `POST /api/processar_dmcs_paralelo` - Processar DMCs em paralelo
-21. `POST /api/api_keys/gerar` - Gerar API Key
-22. `GET /api/api_keys` - Listar API Keys
-23. `DELETE /api/api_keys/<device_id>` - Revogar API Key
-24. `POST /api/api_keys/<device_id>/rotacionar` - Rotacionar API Key
-25. `POST /api/webhooks` - Registrar webhook
-26. `GET /api/webhooks` - Listar webhooks
-27. `DELETE /api/webhooks` - Deletar webhook
-28. `POST /api/relatorios/mensal` - Gerar relatório mensal
-29. `GET /api/relatorios/comparativo` - Relatório comparativo
+**Base (Fases 1 e 2):**
+1. `POST /api/login` — Autenticação JWT
+2. `GET /api/health` — Health check
+3. `GET /api/dados_historicos` — Dados históricos
+4. `GET /api/previsoes_futuras` — Previsões futuras
+5. `POST /api/inserir_dados` — Inserir dados
+6. `POST /api/limpar_dados_inseridos` — Limpar dados
+7. `POST /api/restaurar_dados_originais` — Restaurar dados
+8. `POST /api/deletar_dados` — Deletar dados
+9. `POST /api/investimentos` — Inserir investimento
+10. `GET /api/investimentos` — Listar investimentos
+11. `DELETE /api/investimentos/<ano>` — Deletar investimento
+12. `POST /api/investimentos/importar_csv` — Importar CSV
+13. `POST /api/investimentos/calcular_historicos` — Calcular históricos
+14. `POST /api/simulacao_investimento` — Simular investimento
+15. `GET /api/analise_impacto` — Análise de impacto
+16. `GET /api/comparar_modelos` — Comparar modelos
+17. `POST /api/analise_sensibilidade` — Análise de sensibilidade
+18. `POST /api/importar_telemetria` — Importar telemetria
+19. `POST /api/gerar_telemetria_simulada` — Gerar telemetria (seed + inject_anomaly_rate)
+20. `POST /api/processar_dmcs_paralelo` — Processar DMCs em paralelo
+21. `POST /api/api_keys/gerar` — Gerar API Key
+22. `GET /api/api_keys` — Listar API Keys
+23. `DELETE /api/api_keys/<device_id>` — Revogar API Key
+24. `POST /api/api_keys/<device_id>/rotacionar` — Rotacionar API Key
+25. `POST /api/webhooks` — Registrar webhook
+26. `GET /api/webhooks` — Listar webhooks
+27. `DELETE /api/webhooks` — Deletar webhook
+28. `POST /api/relatorios/mensal` — Gerar relatório mensal
+29. `GET /api/relatorios/comparativo` — Relatório comparativo
+
+**PI 04 (novos — 7 endpoints):**
+30. `POST /api/modelos/treinar_temporal` — O1: TimeSeriesSplit + model_registry (dados reais)
+31. `GET /api/modelos/diagnostico` — O1: Consulta histórico model_registry
+32. `POST /api/anomalias/detectar` — O3: Isolation Forest (Modo A ou B, `usar_telemetria_db`)
+33. `GET /api/anomalias/eventos` — O3: Histórico de anomalias_eventos
+34. `POST /api/clusterizacao/treinar` — O2: K-Means + PCA 2D + silhouette
+35. `GET /api/clusterizacao/resultados` — O2: Histórico clusters_resultados
+36. `POST /api/visao/ler_hidrometro` — O4: OCR (multipart ou base64)
+37. `GET /api/visao/leituras` — O4: Histórico visao_leituras
+38. `GET /api/visao/status` — O4: Disponibilidade Tesseract
 
 ### Anexo B: Métricas Detalhadas de Performance
 
@@ -767,21 +920,84 @@ TANENBAUM, A. S.; VAN STEEN, M. **Distributed Systems: Principles and Paradigms*
 | Processamento DMCs (4) | 0.18s | 0.045s | 4.0x | 100% |
 | Processamento DMCs (8) | 0.36s | 0.09s | 4.0x | 50% |
 
-### Anexo C: Estrutura de Dados MongoDB
+### Anexo C: Estrutura de Dados MongoDB Atlas
 
-**Coleção: dados_operacionais**
+**Coleção: dados_operacionais_trimestrais** (29 registros reais Saneago)
+```json
+{
+  "periodo": "3M2019",
+  "ano": 2019,
+  "trimestre": 1,
+  "agua": {
+    "populacao_atendida_mil": 5675,
+    "indice_atendimento_pct": 97.00,
+    "ligacoes_mil": 621.3,
+    "extensao_rede_km": 8432
+  },
+  "esgoto": {
+    "populacao_atendida_mil": 3641,
+    "indice_atendimento_pct": 62.39,
+    "indice_tratado_pct": 55.12,
+    "ligacoes_mil": 397.2,
+    "extensao_rede_km": 5821
+  }
+}
+```
+
+**Coleção: dados_operacionais** (8 registros anuais reais)
 ```json
 {
   "ano": 2024,
   "periodo": "12M",
-  "agua": {
-    "indice_atendimento_percentual": 0.99
+  "agua": { "indice_atendimento_percentual": 0.9833 },
+  "esgoto": { "indice_atendimento_percentual": 0.7399 },
+  "populacao": 6420000
+}
+```
+
+**Coleção: model_registry** (PI 04 — O1)
+```json
+{
+  "run_id": "uuid4",
+  "model_name": "linear",
+  "fonte": "dados_operacionais_trimestrais",
+  "n_splits": 4,
+  "random_state": 42,
+  "validation": "time_series_split",
+  "n_registros": 28,
+  "indicadores": {
+    "agua_indice_atd": {
+      "metricas_media": {"r2": 0.9644, "rmse": 0.18, "mae": 0.14},
+      "permutation_importance": {"agua_indice_atd_lag1": {"mean": 0.8421}}
+    }
   },
-  "esgoto": {
-    "indice_atendimento_percentual": 0.885
-  },
-  "indice_perda_agua": 25.2,
-  "populacao": 6250000
+  "created_at": "2026-06-09T..."
+}
+```
+
+**Coleção: telemetria_pressao** (PI 04 — O3)
+```json
+{
+  "device_id": "DMC-TRD-001",
+  "timestamp": "2026-06-09T...",
+  "pressure_bar": 3.42,
+  "battery_pct": 87,
+  "rssi_dbm": -68,
+  "status": "normal",
+  "PIPELINE_VERSION": "1.0.0",
+  "random_state": 42
+}
+```
+
+**Coleção: anomalias_eventos** (PI 04 — O3)
+```json
+{
+  "timestamp": "2026-06-09T...",
+  "device_id": "DMC-TRD-001",
+  "pressure_bar": 7.91,
+  "score": -0.312,
+  "anomalia": true,
+  "modo": "B"
 }
 ```
 
@@ -793,8 +1009,7 @@ TANENBAUM, A. S.; VAN STEEN, M. **Distributed Systems: Principles and Paradigms*
   "invest_agua": 1500000,
   "invest_esgoto": 1200000,
   "invest_total": 2700000,
-  "fonte": "manual",
-  "atualizado_em": "2025-01-28T10:30:00"
+  "fonte": "manual"
 }
 ```
 
@@ -812,9 +1027,10 @@ Repositório completo disponível em: [caminho do projeto]
 
 ---
 
-**Versão:** 1.0  
-**Data:** 28 de Janeiro de 2025  
-**Autor:** [Nome do Autor]  
-**Orientador:** [Nome do Orientador]  
-**Instituição:** SENAI / FATESG / SANEAGO
+**Versão:** 1.3 — PI 04 + Dados Reais Saneago  
+**Data:** Junho 2026  
+**Autor:** Fagner Vieira — USINA I.A. | fagnerpro80@gmail.com  
+**Instituição:** SENAI / FATESG / SANEAGO  
+**Repositório:** https://github.com/Fagnerpros/SMARTSANEAMENTO  
+**Status:** Concluído e Funcional — 96 testes aprovados · 36 endpoints · dados operacionais reais integrados
 

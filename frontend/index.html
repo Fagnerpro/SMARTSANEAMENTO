@@ -3,518 +3,630 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SMART SANEAMENTO v1.2 | Dashboard Inteligente</title>
+    <title>SMART SANEAMENTO v1.3 | Plataforma de Gestão Analítica</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-dark: #1e40af;
-            --primary-light: #3b82f6;
-            --success: #10b981;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --info: #06b6d4;
-            --dark: #1e293b;
-            --light: #f8fafc;
-            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
-            --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
-            --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
-            --shadow-xl: 0 20px 40px rgba(0,0,0,0.2);
+            --navy:        #0a1628;
+            --navy-mid:    #0f2040;
+            --navy-light:  #1a3558;
+            --blue:        #1565C0;
+            --blue-light:  #1976D2;
+            --blue-accent: #42A5F5;
+            --teal:        #00838F;
+            --teal-light:  #00ACC1;
+            --steel:       #37474F;
+            --slate:       #546E7A;
+            --border:      #1e3a5f;
+            --border-soft: #243b55;
+            --text-primary:#e8edf4;
+            --text-muted:  #8ca0b8;
+            --text-dim:    #5a7a9a;
+            --surface:     #0d1f35;
+            --surface-mid: #112236;
+            --surface-top: #152845;
+            --success:     #00897B;
+            --warning:     #F57F17;
+            --danger:      #C62828;
+            --shadow-md:   0 4px 16px rgba(0,0,0,0.35);
+            --shadow-lg:   0 8px 32px rgba(0,0,0,0.45);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-            background-attachment: fixed;
+            background: var(--navy);
             min-height: 100vh;
-            color: #1e293b;
+            color: var(--text-primary);
             line-height: 1.6;
+            font-size: 0.925rem;
         }
 
-        /* Header Moderno */
+        /* ─── HEADER ─── */
         header {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            box-shadow: var(--shadow-lg);
-            padding: 1.5rem 0;
+            background: var(--navy-mid);
+            border-bottom: 1px solid var(--border);
+            padding: 0;
             position: sticky;
             top: 0;
             z-index: 1000;
-            border-bottom: 3px solid var(--primary);
         }
 
-        header .container {
+        .header-inner {
             display: flex;
+            align-items: stretch;
             justify-content: space-between;
-            align-items: center;
             flex-wrap: wrap;
+            min-height: 64px;
         }
 
-        header h1 {
-            font-size: 2rem;
-            font-weight: 800;
-            background: var(--gradient-1);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin: 0;
+        .header-brand {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 1rem;
+            padding: 0.875rem 1.5rem;
+            border-right: 1px solid var(--border);
         }
 
-        header h1 i {
-            font-size: 2.5rem;
-            background: var(--gradient-1);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        header p {
-            color: #64748b;
-            margin: 0;
-            font-size: 0.9rem;
+        .header-brand .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--blue);
+            border-radius: 6px;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: #fff;
+            flex-shrink: 0;
         }
 
-        /* Cards Modernos */
-        .section {
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(10px);
-            max-width: 1200px;
-            margin: 2rem auto;
-            padding: 2.5rem;
-            border-radius: 20px;
-            box-shadow: var(--shadow-xl);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            border: 1px solid rgba(255, 255, 255, 0.5);
-        }
-
-        .section:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
-        }
-
-        .section h2 {
-            font-size: 1.75rem;
+        .header-brand h1 {
+            font-size: 1.1rem;
             font-weight: 700;
-            color: var(--dark);
+            color: var(--text-primary);
+            letter-spacing: 0.04em;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .header-brand .brand-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-top: 1px;
+        }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            padding: 0 1.5rem;
+        }
+
+        .version-badge {
+            background: var(--blue);
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 3px;
+            letter-spacing: 0.06em;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .header-tag {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
+        .header-tag i { margin-right: 4px; color: var(--blue-accent); }
+
+        /* ─── LAYOUT ─── */
+        .page-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        /* ─── SECTION CARD ─── */
+        .section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.75rem 2rem;
             margin-bottom: 1.5rem;
+        }
+
+        .section-header {
             display: flex;
             align-items: center;
             gap: 0.75rem;
             padding-bottom: 1rem;
-            border-bottom: 3px solid;
-            border-image: var(--gradient-1) 1;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
         }
 
-        .section h2 i {
-            font-size: 2rem;
-            background: var(--gradient-1);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .section-icon {
+            width: 34px;
+            height: 34px;
+            background: rgba(21, 101, 192, 0.15);
+            border: 1px solid var(--blue);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--blue-accent);
+            font-size: 0.875rem;
+            flex-shrink: 0;
         }
 
-        /* Botões Modernos */
-        .btn {
-            border-radius: 12px;
-            padding: 0.75rem 1.5rem;
+        .section-title {
+            font-size: 1rem;
             font-weight: 600;
-            transition: all 0.3s ease;
-            border: none;
-            position: relative;
-            overflow: hidden;
-            display: inline-flex;
+            color: var(--text-primary);
+            letter-spacing: 0.02em;
+            margin: 0;
+        }
+
+        .section-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        /* ─── SUBSECTION ─── */
+        .sub-card {
+            background: var(--surface-mid);
+            border: 1px solid var(--border-soft);
+            border-radius: 6px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .sub-card-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.875rem;
+            display: flex;
             align-items: center;
             gap: 0.5rem;
         }
 
-        .btn::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.3);
-            transform: translate(-50%, -50%);
-            transition: width 0.6s, height 0.6s;
+        .sub-card-title i { color: var(--blue-accent); font-size: 0.8rem; }
+
+        /* ─── FORM CONTROLS ─── */
+        .form-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
         }
 
-        .btn:hover::before {
-            width: 300px;
-            height: 300px;
-        }
+        .form-label i { color: var(--blue-accent); margin-right: 4px; }
 
-        .btn-main {
-            background: var(--gradient-1);
-            color: white;
-            box-shadow: var(--shadow-md);
-        }
-
-        .btn-main:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
-            color: white;
-        }
-
-        .btn-success {
-            background: var(--gradient-4);
-            color: white;
-            box-shadow: var(--shadow-md);
-        }
-
-        .btn-success:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
-            color: white;
-        }
-
-        .btn-info {
-            background: var(--gradient-3);
-            color: white;
-            box-shadow: var(--shadow-md);
-        }
-
-        .btn-info:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
-            color: white;
-        }
-
-        .btn-warning {
-            background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
-            color: white;
-            box-shadow: var(--shadow-md);
-        }
-
-        .btn-warning:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
-            color: white;
-        }
-
-        .btn-danger {
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-            color: white;
-            box-shadow: var(--shadow-md);
-        }
-
-        .btn-danger:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
-            color: white;
-        }
-
-        /* Formulários */
         .form-control, .form-select {
-            border-radius: 12px;
-            border: 2px solid #e2e8f0;
-            padding: 0.75rem 1rem;
-            transition: all 0.3s ease;
-            font-size: 0.95rem;
+            background: var(--navy-light);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            border-radius: 5px;
+            padding: 0.55rem 0.875rem;
+            font-size: 0.88rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
         .form-control:focus, .form-select:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            background: var(--navy-light);
+            border-color: var(--blue-accent);
+            color: var(--text-primary);
+            box-shadow: 0 0 0 3px rgba(66, 165, 245, 0.12);
             outline: none;
         }
 
-        .form-label {
+        .form-control::placeholder { color: var(--text-dim); }
+
+        .form-control option, .form-select option {
+            background: var(--navy-mid);
+            color: var(--text-primary);
+        }
+
+        textarea.form-control {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        small.form-text { color: var(--text-dim); font-size: 0.75rem; }
+
+        /* ─── BUTTONS ─── */
+        .btn {
+            border-radius: 5px;
+            padding: 0.5rem 1.1rem;
             font-weight: 600;
-            color: var(--dark);
-            margin-bottom: 0.5rem;
-            font-size: 0.9rem;
+            font-size: 0.82rem;
+            letter-spacing: 0.03em;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            border: 1px solid transparent;
         }
 
-        /* Tabelas */
+        .btn-main, .btn-primary {
+            background: var(--blue);
+            color: #fff;
+            border-color: var(--blue);
+        }
+        .btn-main:hover, .btn-primary:hover {
+            background: var(--blue-light);
+            border-color: var(--blue-light);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.4);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+            border-color: var(--success);
+        }
+        .btn-success:hover {
+            background: #00796B;
+            border-color: #00796B;
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .btn-info {
+            background: var(--teal);
+            color: #fff;
+            border-color: var(--teal);
+        }
+        .btn-info:hover {
+            background: var(--teal-light);
+            border-color: var(--teal-light);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: #fff;
+            border-color: var(--warning);
+        }
+        .btn-warning:hover {
+            background: #E65100;
+            border-color: #E65100;
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+            border-color: var(--danger);
+        }
+        .btn-danger:hover {
+            background: #b71c1c;
+            border-color: #b71c1c;
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline-primary {
+            background: transparent;
+            color: var(--blue-accent);
+            border-color: var(--blue);
+        }
+        .btn-outline-primary:hover {
+            background: rgba(21, 101, 192, 0.15);
+            color: var(--blue-accent);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline-secondary {
+            background: transparent;
+            color: var(--text-muted);
+            border-color: var(--border);
+        }
+        .btn-outline-secondary:hover {
+            background: var(--surface-mid);
+            color: var(--text-primary);
+            border-color: var(--slate);
+        }
+
+        .btn-outline-info {
+            background: transparent;
+            color: var(--teal-light);
+            border-color: var(--teal);
+        }
+        .btn-outline-info:hover {
+            background: rgba(0, 131, 143, 0.15);
+            color: var(--teal-light);
+        }
+
+        .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.78rem; }
+
+        /* ─── TABLES ─── */
         .table {
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .table thead {
-            background: var(--gradient-1);
-            color: white;
+            --bs-table-bg: transparent;
+            --bs-table-striped-bg: rgba(21, 40, 69, 0.5);
+            --bs-table-hover-bg: rgba(21, 101, 192, 0.08);
+            --bs-table-color: var(--text-primary);
+            border-color: var(--border-soft);
+            font-size: 0.83rem;
         }
 
         .table thead th {
-            border: none;
-            padding: 1rem;
+            background: var(--navy-light) !important;
+            color: var(--text-muted);
+            font-size: 0.72rem;
             font-weight: 600;
+            letter-spacing: 0.07em;
             text-transform: uppercase;
-            font-size: 0.85rem;
-            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1rem;
+            white-space: nowrap;
         }
 
-        .table tbody tr {
-            transition: all 0.3s ease;
-        }
-
-        .table tbody tr:hover {
-            background: #f1f5f9;
-            transform: scale(1.01);
-        }
+        .table thead th i { color: var(--blue-accent); margin-right: 4px; }
 
         .table tbody td {
-            padding: 1rem;
+            padding: 0.65rem 1rem;
             vertical-align: middle;
+            border-color: var(--border-soft);
+            color: var(--text-primary);
         }
 
-        /* Gráficos */
+        .table-dark thead { background: var(--navy-light) !important; }
+
+        /* ─── CHARTS ─── */
         .chart-container {
-            height: 450px;
-            background: white;
-            border-radius: 16px;
-            padding: 1.5rem;
-            box-shadow: var(--shadow-md);
-            margin-bottom: 1.5rem;
-            transition: transform 0.3s ease;
+            height: 420px;
+            background: var(--surface-mid);
+            border: 1px solid var(--border-soft);
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1.25rem;
             position: relative;
         }
 
-        .chart-container:hover {
-            transform: scale(1.02);
-        }
-        
         .chart-container canvas {
             max-width: 100% !important;
             height: 100% !important;
         }
-        
+
         .chart-loading {
             display: flex;
             align-items: center;
             justify-content: center;
             height: 100%;
-            color: #64748b;
-            font-size: 1.1rem;
-        }
-        
-        .chart-loading i {
-            margin-right: 0.5rem;
-            animation: spin 1s linear infinite;
+            color: var(--text-dim);
+            font-size: 0.88rem;
+            gap: 0.5rem;
         }
 
-        /* Cards de Informação */
-        .info-card {
-            background: white;
-            border-radius: 16px;
-            padding: 1.5rem;
-            box-shadow: var(--shadow-md);
-            transition: all 0.3s ease;
-            border-left: 4px solid var(--primary);
-        }
+        .chart-loading i { animation: spin 1s linear infinite; }
 
-        .info-card:hover {
-            transform: translateX(5px);
-            box-shadow: var(--shadow-lg);
-        }
-
-        .info-card h6 {
-            font-weight: 700;
-            color: var(--dark);
-            margin-bottom: 0.5rem;
-        }
-
-        /* Alertas */
+        /* ─── ALERTS ─── */
         .alert {
-            border-radius: 12px;
+            border-radius: 5px;
             border: none;
-            padding: 1rem 1.5rem;
-            box-shadow: var(--shadow-sm);
-            animation: slideIn 0.3s ease;
+            border-left: 3px solid;
+            padding: 0.75rem 1.1rem;
+            font-size: 0.84rem;
+            animation: slideIn 0.25s ease;
+        }
+
+        .alert-success {
+            background: rgba(0, 137, 123, 0.12);
+            border-left-color: var(--success);
+            color: #80cbc4;
+        }
+
+        .alert-danger {
+            background: rgba(198, 40, 40, 0.12);
+            border-left-color: var(--danger);
+            color: #ef9a9a;
+        }
+
+        .alert-info {
+            background: rgba(21, 101, 192, 0.1);
+            border-left-color: var(--blue);
+            color: var(--blue-accent);
+        }
+
+        .alert-warning {
+            background: rgba(245, 127, 23, 0.1);
+            border-left-color: var(--warning);
+            color: #ffcc80;
         }
 
         @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(-6px); }
+            to   { opacity: 1; transform: translateY(0); }
         }
 
-        /* Badges */
+        /* ─── BADGES ─── */
         .badge {
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
+            font-size: 0.72rem;
             font-weight: 600;
-            font-size: 0.85rem;
+            padding: 3px 8px;
+            border-radius: 3px;
         }
 
-        /* Footer */
-        footer {
-            background: rgba(30, 41, 59, 0.95);
-            backdrop-filter: blur(10px);
-            color: #cbd5e1;
-            text-align: center;
-            padding: 2rem;
-            margin-top: 3rem;
-            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
-        }
+        .bg-primary  { background: var(--blue) !important; }
+        .bg-success  { background: var(--success) !important; }
+        .bg-info     { background: var(--teal) !important; }
+        .bg-warning  { background: var(--warning) !important; }
+        .bg-danger   { background: var(--danger) !important; }
+        .bg-dark     { background: var(--navy-mid) !important; }
 
-        footer p {
-            margin: 0;
-            font-size: 0.9rem;
-        }
-
-        /* Loading Spinner */
+        /* ─── SPINNER ─── */
         .spinner {
             display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255,255,255,.3);
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.25);
             border-radius: 50%;
-            border-top-color: white;
-            animation: spin 1s ease-in-out infinite;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
         }
 
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Animações */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .section {
-            animation: fadeIn 0.6s ease;
-        }
-
-        /* Responsividade */
-        @media (max-width: 768px) {
-            header h1 {
-                font-size: 1.5rem;
-            }
-
-            .section {
-                padding: 1.5rem;
-                margin: 1rem;
-            }
-
-            .chart-container {
-                height: 300px;
-            }
-        }
-
-        /* Scrollbar personalizada */
-        ::-webkit-scrollbar {
-            width: 10px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: var(--gradient-1);
+        /* ─── INFO CARD ─── */
+        .info-card {
+            background: var(--surface-mid);
+            border: 1px solid var(--border-soft);
+            border-left: 3px solid var(--blue);
             border-radius: 5px;
+            padding: 1rem 1.25rem;
         }
 
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--primary-dark);
+        .info-card h6 {
+            font-weight: 600;
+            font-size: 0.82rem;
+            color: var(--text-primary);
+            margin-bottom: 0.3rem;
         }
 
-        /* Cards de métricas */
+        /* ─── METRIC CARD ─── */
         .metric-card {
-            background: white;
-            border-radius: 16px;
-            padding: 1.5rem;
+            background: var(--surface-mid);
+            border: 1px solid var(--border-soft);
+            border-top: 2px solid;
+            border-radius: 6px;
+            padding: 1.25rem;
             text-align: center;
-            box-shadow: var(--shadow-md);
-            transition: all 0.3s ease;
-            border-top: 4px solid;
         }
 
-        .metric-card:hover {
-            transform: translateY(-5px);
-            box-shadow: var(--shadow-lg);
-        }
-
-        .metric-card.primary { border-top-color: var(--primary); }
+        .metric-card.primary { border-top-color: var(--blue); }
         .metric-card.success { border-top-color: var(--success); }
         .metric-card.warning { border-top-color: var(--warning); }
-        .metric-card.danger { border-top-color: var(--danger); }
+        .metric-card.danger  { border-top-color: var(--danger); }
 
         .metric-value {
-            font-size: 2.5rem;
-            font-weight: 800;
-            margin: 0.5rem 0;
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--blue-accent);
+            margin: 0.25rem 0;
         }
 
         .metric-label {
-            color: #64748b;
-            font-size: 0.9rem;
+            font-size: 0.72rem;
+            color: var(--text-dim);
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.08em;
+        }
+
+        /* ─── DIVIDER ─── */
+        .divider {
+            border: none;
+            border-top: 1px solid var(--border-soft);
+            margin: 1.25rem 0;
+        }
+
+        /* ─── SCROLLBAR ─── */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--navy); }
+        ::-webkit-scrollbar-thumb { background: var(--navy-light); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--slate); }
+
+        /* ─── FOOTER ─── */
+        footer {
+            background: var(--navy-mid);
+            border-top: 1px solid var(--border);
+            color: var(--text-dim);
+            text-align: center;
+            padding: 1.5rem 1rem;
+            font-size: 0.78rem;
+            letter-spacing: 0.03em;
+        }
+
+        footer .footer-brand { color: var(--text-muted); font-weight: 600; }
+        footer .footer-pipe  { color: var(--border); margin: 0 0.5rem; }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 768px) {
+            .page-content { padding: 1rem; }
+            .section { padding: 1.25rem 1rem; }
+            .header-meta { display: none; }
+            .chart-container { height: 300px; }
         }
     </style>
 </head>
 <body>
+
+    <!-- ══════════════════════════ HEADER ══════════════════════════ -->
     <header>
-        <div class="container">
-            <div>
-                <h1><i class="fas fa-water"></i> SMART SANEAMENTO v1.2</h1>
-                <p><i class="fas fa-graduation-cap"></i> Projeto Integrador • SENAI/FATESG • SANEAGO</p>
+        <div class="header-inner container-fluid px-0">
+            <div class="header-brand">
+                <div class="brand-icon"><i class="fas fa-water"></i></div>
+                <div>
+                    <h1>SMART SANEAMENTO</h1>
+                    <div class="brand-sub">Plataforma de Gestão Analítica · Saneago S.A.</div>
+                </div>
             </div>
-            <div>
-                <span class="badge bg-primary"><i class="fas fa-chart-line"></i> Dashboard Inteligente</span>
+            <div class="header-meta">
+                <span class="header-tag"><i class="fas fa-graduation-cap"></i> SENAI FATESG · Projeto Integrador</span>
+                <span class="header-tag"><i class="fas fa-map-marker-alt"></i> Goiânia-GO</span>
+                <span class="version-badge">v1.3</span>
             </div>
         </div>
     </header>
 
-    <div class="container">
+    <!-- ══════════════════════════ CONTEÚDO ══════════════════════════ -->
+    <div class="page-content">
+
+        <!-- ═══ AUTENTICAÇÃO ═══ -->
         <div class="section">
-            <h2><i class="fas fa-key"></i> Autenticação</h2>
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-shield-alt"></i></div>
+                <div>
+                    <div class="section-title">Autenticação</div>
+                    <div class="section-subtitle">Credenciais de acesso à plataforma</div>
+                </div>
+            </div>
             <form class="row g-3" onsubmit="event.preventDefault(); login(event);">
                 <div class="col-md-4">
                     <label class="form-label"><i class="fas fa-user"></i> Usuário</label>
-                    <input id="user" class="form-control" placeholder="Digite seu usuário" autocomplete="username">
+                    <input id="user" class="form-control" placeholder="usuário" autocomplete="username">
                 </div>
                 <div class="col-md-4">
                     <label class="form-label"><i class="fas fa-lock"></i> Senha</label>
-                    <input id="pass" type="password" class="form-control" placeholder="Digite sua senha" autocomplete="current-password">
+                    <input id="pass" type="password" class="form-control" placeholder="••••••••" autocomplete="current-password">
                 </div>
                 <div class="col-md-4 d-flex align-items-end">
                     <button class="btn btn-main w-100" type="submit">
-                        <i class="fas fa-sign-in-alt"></i> Entrar
+                        <i class="fas fa-sign-in-alt"></i> Autenticar
                     </button>
                 </div>
             </form>
             <div id="authMsg" class="mt-3"></div>
         </div>
 
+        <!-- ═══ INDICADORES / GRÁFICO ═══ -->
         <div class="section">
-            <h2><i class="fas fa-chart-line"></i> Evolução e Previsões dos Indicadores</h2>
-            <p class="text-muted mb-3">
-                <i class="fas fa-info-circle"></i> Visualize dados históricos e previsões futuras geradas por modelos de Machine Learning.
-            </p>
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-chart-line"></i></div>
+                <div>
+                    <div class="section-title">Evolução e Previsões dos Indicadores</div>
+                    <div class="section-subtitle">Histórico real Saneago (2019–2026) · Projeções via Regressão Linear (R²=0,96)</div>
+                </div>
+            </div>
             <div class="d-flex gap-2 flex-wrap mb-3">
                 <select id="periodoSelect" class="form-select" style="max-width:200px">
                     <option value="12M">12 Meses</option>
@@ -531,18 +643,18 @@
                 <button onclick="loadHistoricalData()" class="btn btn-main">
                     <i class="fas fa-sync-alt"></i> Atualizar
                 </button>
-                <button onclick="clearInsertedData()" class="btn btn-warning">
+                <button onclick="clearInsertedData()" class="btn btn-outline-secondary">
                     <i class="fas fa-trash-alt"></i> Limpar Futuros
                 </button>
             </div>
-            <div class="chart-container mt-3">
+            <div class="chart-container mt-2">
                 <div id="historicalChartLoading" class="chart-loading">
-                    <i class="fas fa-spinner"></i> Carregando gráfico...
+                    <i class="fas fa-spinner"></i> Aguardando dados...
                 </div>
                 <canvas id="historicalChart" style="display: none;"></canvas>
             </div>
-            <div class="table-responsive mt-4">
-                <table class="table table-hover" id="historicalTable">
+            <div class="table-responsive mt-3">
+                <table class="table table-hover table-sm" id="historicalTable">
                     <thead>
                         <tr>
                             <th><i class="fas fa-calendar"></i> Ano</th>
@@ -558,164 +670,170 @@
             </div>
         </div>
 
+        <!-- ═══ GESTÃO DE INVESTIMENTOS ═══ -->
         <div class="section">
-            <h2><i class="fas fa-money-bill-wave"></i> Gestão de Investimentos</h2>
-            <p class="text-muted mb-4">
-                <i class="fas fa-info-circle"></i> Insira investimentos manualmente ou via CSV para definir cenários de investimento. 
-                Estes valores serão usados nas previsões futuras ao invés de valores estimados automaticamente.
-            </p>
-            
-            <!-- Inserção Manual -->
-            <div class="card mb-4 border-0 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="fas fa-edit"></i> Inserir/Editar Investimento</h5>
-                    <form class="row g-3" onsubmit="event.preventDefault(); inserirInvestimento(event);">
-                        <div class="col-md-3">
-                            <label class="form-label"><i class="fas fa-calendar"></i> Ano</label>
-                            <input type="number" id="investAno" class="form-control" min="2020" max="2100" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label"><i class="fas fa-tint"></i> Invest. Água (R$)</label>
-                            <input type="number" id="investAgua" class="form-control" min="0" step="1000" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label"><i class="fas fa-recycle"></i> Invest. Esgoto (R$)</label>
-                            <input type="number" id="investEsgoto" class="form-control" min="0" step="1000" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label"><i class="fas fa-tasks"></i> Ações</label>
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="fas fa-save"></i> Salvar
-                            </button>
-                        </div>
-                    </form>
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-coins"></i></div>
+                <div>
+                    <div class="section-title">Gestão de Investimentos</div>
+                    <div class="section-subtitle">Entrada manual, importação CSV e base histórica para treinamento dos modelos</div>
                 </div>
             </div>
-            
-            <!-- Calcular Investimentos Históricos -->
-            <div class="card mb-4 border-0 shadow-sm bg-light">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="fas fa-calculator"></i> Calcular Investimentos Históricos</h5>
-                    <p class="text-muted small mb-3">
-                        Calcula e insere investimentos históricos (2019-2024) baseados na evolução dos indicadores. 
-                        Isso melhora a base de treinamento do modelo e atenua diferenças entre dados históricos e previsões futuras.
-                    </p>
-                    <button onclick="calcularInvestimentosHistoricos()" class="btn btn-warning">
-                        <i class="fas fa-calculator"></i> Calcular e Inserir Investimentos Históricos
+
+            <!-- Inserção Manual -->
+            <div class="sub-card">
+                <div class="sub-card-title"><i class="fas fa-edit"></i> Inserir / Editar Investimento</div>
+                <form class="row g-3" onsubmit="event.preventDefault(); inserirInvestimento(event);">
+                    <div class="col-md-3">
+                        <label class="form-label"><i class="fas fa-calendar"></i> Ano</label>
+                        <input type="number" id="investAno" class="form-control" min="2020" max="2100" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label"><i class="fas fa-tint"></i> Invest. Água (R$)</label>
+                        <input type="number" id="investAgua" class="form-control" min="0" step="1000" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label"><i class="fas fa-recycle"></i> Invest. Esgoto (R$)</label>
+                        <input type="number" id="investEsgoto" class="form-control" min="0" step="1000" required>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-main w-100">
+                            <i class="fas fa-save"></i> Salvar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Históricos -->
+            <div class="sub-card">
+                <div class="sub-card-title"><i class="fas fa-calculator"></i> Calcular Investimentos Históricos</div>
+                <p class="mb-3" style="font-size:0.82rem; color:var(--text-muted);">
+                    Calcula e insere investimentos históricos (2019–2024) com base na evolução dos indicadores Saneago.
+                    Melhora a base de treinamento e reduz descontinuidades nas projeções futuras.
+                </p>
+                <button onclick="calcularInvestimentosHistoricos()" class="btn btn-warning">
+                    <i class="fas fa-calculator"></i> Calcular e Inserir Históricos
+                </button>
+            </div>
+
+            <!-- Upload CSV -->
+            <div class="sub-card">
+                <div class="sub-card-title"><i class="fas fa-file-csv"></i> Importar via CSV</div>
+                <p class="mb-3" style="font-size:0.82rem; color:var(--text-muted);">
+                    Formato: <code style="color:var(--blue-accent); background:var(--navy-light); padding:2px 6px; border-radius:3px;">ano,invest_agua,invest_esgoto,periodo</code> — campo período opcional (padrão: 12M)
+                </p>
+                <form onsubmit="event.preventDefault(); importarInvestimentosCSV(event);" class="d-flex gap-2 flex-wrap align-items-center">
+                    <input type="file" id="csvFile" class="form-control" accept=".csv" required style="max-width:300px;">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-upload"></i> Importar CSV
+                    </button>
+                    <button type="button" class="btn btn-outline-info" onclick="downloadTemplateCSV()">
+                        <i class="fas fa-download"></i> Baixar Template
+                    </button>
+                </form>
+            </div>
+
+            <!-- Tabela de Investimentos -->
+            <div class="sub-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="sub-card-title mb-0"><i class="fas fa-table"></i> Investimentos Cadastrados</div>
+                    <button onclick="carregarInvestimentos()" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-sync-alt"></i> Atualizar
                     </button>
                 </div>
-            </div>
-            
-            <!-- Upload CSV -->
-            <div class="card mb-4 border-0 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="fas fa-file-csv"></i> Importar via CSV</h5>
-                    <p class="text-muted small mb-3">
-                        Formato esperado: <code>ano,invest_agua,invest_esgoto,periodo</code> (período opcional, padrão: 12M)
-                    </p>
-                    <form onsubmit="event.preventDefault(); importarInvestimentosCSV(event);">
-                        <div class="mb-3">
-                            <input type="file" id="csvFile" class="form-control" accept=".csv" required>
-                        </div>
-                        <button type="submit" class="btn btn-success">
-                            <i class="fas fa-upload"></i> Importar CSV
-                        </button>
-                        <button type="button" class="btn btn-outline-info" onclick="downloadTemplateCSV()">
-                            <i class="fas fa-download"></i> Baixar Template CSV
-                        </button>
-                    </form>
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm" id="investimentosTable">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-calendar"></i> Ano</th>
+                                <th><i class="fas fa-tint"></i> Água (R$)</th>
+                                <th><i class="fas fa-recycle"></i> Esgoto (R$)</th>
+                                <th><i class="fas fa-coins"></i> Total (R$)</th>
+                                <th><i class="fas fa-tag"></i> Fonte</th>
+                                <th><i class="fas fa-cog"></i> Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
                 </div>
             </div>
-            
-            <!-- Tabela de Investimentos -->
-            <div class="card border-0 shadow-sm">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="card-title mb-0"><i class="fas fa-table"></i> Investimentos Cadastrados</h5>
-                        <button onclick="carregarInvestimentos()" class="btn btn-sm btn-outline-primary">
-                            <i class="fas fa-sync-alt"></i> Atualizar
-                        </button>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table table-hover" id="investimentosTable">
-                            <thead>
-                                <tr>
-                                    <th><i class="fas fa-calendar"></i> Ano</th>
-                                    <th><i class="fas fa-tint"></i> Invest. Água (R$)</th>
-                                    <th><i class="fas fa-recycle"></i> Invest. Esgoto (R$)</th>
-                                    <th><i class="fas fa-coins"></i> Total (R$)</th>
-                                    <th><i class="fas fa-tag"></i> Fonte</th>
-                                    <th><i class="fas fa-cog"></i> Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-            
-            <div id="investimentosMsg" class="mt-3"></div>
+
+            <div id="investimentosMsg" class="mt-2"></div>
         </div>
 
+        <!-- ═══ TELEMETRIA ═══ -->
         <div class="section">
-            <h2><i class="fas fa-satellite-dish"></i> Telemetria</h2>
-            <p class="text-muted mb-4">
-                <i class="fas fa-info-circle"></i> Gere dados simulados de telemetria, importe amostras ou gere relatórios mensais.
-            </p>
-            
-            <!-- Gerador de Dados Simulados -->
-            <div class="card mb-4 border-0 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="fas fa-magic"></i> Gerar Dados Simulados</h5>
-                    <p class="text-muted small">Gera dados realistas de telemetria com padrões temporais, variações de pressão e anomalias ocasionais.</p>
-                    <form class="row g-3" onsubmit="event.preventDefault(); generateSimulatedTelemetry(event);">
-                        <div class="col-md-3">
-                            <label class="form-label"><i class="fas fa-hashtag"></i> Quantidade</label>
-                            <input type="number" id="telemetryQty" class="form-control" value="100" min="1" max="10000">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label"><i class="fas fa-calendar"></i> Período (dias)</label>
-                            <input type="number" id="telemetryPeriod" class="form-control" value="7" min="1" max="365">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label"><i class="fas fa-clock"></i> Intervalo (min)</label>
-                            <input type="number" id="telemetryInterval" class="form-control" value="60" min="1" max="1440">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label"><i class="fas fa-exclamation-triangle"></i> Anomalias</label>
-                            <select id="telemetryAnomalies" class="form-select">
-                                <option value="true">Incluir</option>
-                                <option value="false">Não incluir</option>
-                            </select>
-                        </div>
-                        <div class="col-12">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-magic"></i> Gerar e Inserir Dados Simulados
-                            </button>
-                            <button type="button" onclick="generateSimulatedTelemetryPreview(event)" class="btn btn-outline-primary">
-                                <i class="fas fa-eye"></i> Pré-visualizar (sem inserir)
-                            </button>
-                        </div>
-                    </form>
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-satellite-dish"></i></div>
+                <div>
+                    <div class="section-title">Telemetria</div>
+                    <div class="section-subtitle">Geração de dados simulados de pressão e monitoramento de rede</div>
                 </div>
             </div>
-            
+
+            <div class="sub-card">
+                <div class="sub-card-title"><i class="fas fa-magic"></i> Gerar Dados Simulados</div>
+                <p class="mb-3" style="font-size:0.82rem; color:var(--text-muted);">
+                    Gera dados realistas com padrões temporais, variações de pressão e anomalias controladas (Modo A — ground truth).
+                </p>
+                <form class="row g-3" onsubmit="event.preventDefault(); generateSimulatedTelemetry(event);">
+                    <div class="col-md-3">
+                        <label class="form-label"><i class="fas fa-hashtag"></i> Quantidade</label>
+                        <input type="number" id="telemetryQty" class="form-control" value="100" min="1" max="10000">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label"><i class="fas fa-calendar"></i> Período (dias)</label>
+                        <input type="number" id="telemetryPeriod" class="form-control" value="7" min="1" max="365">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label"><i class="fas fa-clock"></i> Intervalo (min)</label>
+                        <input type="number" id="telemetryInterval" class="form-control" value="60" min="1" max="1440">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label"><i class="fas fa-exclamation-triangle"></i> Anomalias</label>
+                        <select id="telemetryAnomalies" class="form-select">
+                            <option value="true">Incluir</option>
+                            <option value="false">Não incluir</option>
+                        </select>
+                    </div>
+                    <div class="col-12 d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-main">
+                            <i class="fas fa-magic"></i> Gerar e Inserir
+                        </button>
+                        <button type="button" onclick="generateSimulatedTelemetryPreview(event)" class="btn btn-outline-primary">
+                            <i class="fas fa-eye"></i> Pré-visualizar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
             <div class="d-flex gap-2 flex-wrap">
                 <button onclick="importTelemetryData(event)" class="btn btn-success">
                     <i class="fas fa-upload"></i> Importar Telemetria Manual
                 </button>
                 <button onclick="generateMonthlyReport(event)" class="btn btn-info">
-                    <i class="fas fa-file-pdf"></i> Gerar Relatório Mensal
+                    <i class="fas fa-file-alt"></i> Gerar Relatório Mensal
                 </button>
             </div>
             <div id="telemetryMsg" class="mt-3"></div>
         </div>
 
+        <!-- ═══ SIMULADOR ═══ -->
         <div class="section">
-            <h2><i class="fas fa-calculator"></i> Simulador de Investimentos</h2>
-            <div class="alert alert-info border-0 shadow-sm">
-                <i class="fas fa-lightbulb"></i> <strong>Regressão Múltipla:</strong> Simulação baseada em regressão linear múltipla considerando população, investimentos e densidade demográfica.
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-calculator"></i></div>
+                <div>
+                    <div class="section-title">Simulador de Cenários de Investimento</div>
+                    <div class="section-subtitle">Projeção por regressão linear múltipla — população × investimentos × densidade</div>
+                </div>
             </div>
+
+            <div class="alert alert-info mb-3">
+                <i class="fas fa-info-circle"></i>
+                <strong>Metodologia:</strong> Regressão Linear com features de lag (L1) e delta. TimeSeriesSplit 4-fold.
+                R²=0,9644 (água) · R²=0,9695 (esgoto) em dados reais Saneago 2019–2026.
+            </div>
+
             <form class="row g-3" onsubmit="event.preventDefault(); simulateInvestment(event);">
                 <div class="col-md-3">
                     <label class="form-label"><i class="fas fa-calendar-alt"></i> Ano Início</label>
@@ -729,16 +847,13 @@
                     <label class="form-label"><i class="fas fa-chart-line"></i> Crescimento Pop. (%)</label>
                     <input id="crescimentoPop" class="form-control" value="0.8" step="0.1" type="number">
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label"><i class="fas fa-tasks"></i> Ações</label>
-                    <div class="d-flex gap-2">
-                        <button class="btn btn-main flex-fill" type="submit">
-                            <i class="fas fa-play"></i> Simular
-                        </button>
-                        <button class="btn btn-info" type="button" onclick="loadImpactAnalysis()">
-                            <i class="fas fa-chart-bar"></i>
-                        </button>
-                    </div>
+                <div class="col-md-3 d-flex align-items-end gap-2">
+                    <button class="btn btn-main flex-fill" type="submit">
+                        <i class="fas fa-play"></i> Simular
+                    </button>
+                    <button class="btn btn-outline-primary" type="button" onclick="loadImpactAnalysis()" title="Análise de Impacto">
+                        <i class="fas fa-chart-bar"></i>
+                    </button>
                 </div>
                 <div class="col-12">
                     <label class="form-label"><i class="fas fa-code"></i> Investimentos por Ano (JSON)</label>
@@ -747,14 +862,12 @@
   "2026": {"agua": 2500000, "esgoto": 2000000},
   "2027": {"agua": 3000000, "esgoto": 2500000}
 }'></textarea>
-                    <small class="form-text text-muted">
-                        <i class="fas fa-info-circle"></i> Valores em R$. Deixe vazio para investimentos zero.
-                    </small>
+                    <small class="form-text"><i class="fas fa-info-circle"></i> Valores em R$. Deixe vazio para investimento zero.</small>
                 </div>
             </form>
-            
+
             <div class="table-responsive mt-4">
-                <table class="table table-hover" id="simulationTable">
+                <table class="table table-hover table-sm" id="simulationTable">
                     <thead>
                         <tr>
                             <th><i class="fas fa-calendar"></i> Ano</th>
@@ -762,20 +875,20 @@
                             <th><i class="fas fa-tint"></i> Água (%)</th>
                             <th><i class="fas fa-recycle"></i> Esgoto (%)</th>
                             <th><i class="fas fa-exclamation-triangle"></i> Perdas (%)</th>
-                            <th><i class="fas fa-dollar-sign"></i> Invest. Água</th>
-                            <th><i class="fas fa-dollar-sign"></i> Invest. Esgoto</th>
+                            <th><i class="fas fa-dollar-sign"></i> Inv. Água</th>
+                            <th><i class="fas fa-dollar-sign"></i> Inv. Esgoto</th>
                             <th><i class="fas fa-coins"></i> Total</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
             </div>
-            
-            <div class="row mt-4">
+
+            <div class="row mt-3 g-3">
                 <div class="col-md-6">
                     <div class="chart-container">
                         <div id="simulationChartLoading" class="chart-loading" style="display: none;">
-                            <i class="fas fa-spinner"></i> Carregando...
+                            <i class="fas fa-spinner"></i> Processando...
                         </div>
                         <canvas id="simulationChart" style="display: none;"></canvas>
                     </div>
@@ -783,35 +896,392 @@
                 <div class="col-md-6">
                     <div class="chart-container">
                         <div id="investmentChartLoading" class="chart-loading" style="display: none;">
-                            <i class="fas fa-spinner"></i> Carregando...
+                            <i class="fas fa-spinner"></i> Processando...
                         </div>
                         <canvas id="investmentChart" style="display: none;"></canvas>
                     </div>
                 </div>
             </div>
-            
-            <div class="mt-4" id="modelInfo" style="display: none;">
-                <h5 class="mb-3"><i class="fas fa-chart-line"></i> Qualidade dos Modelos (R²)</h5>
-                <div class="row" id="r2Scores"></div>
+
+            <div class="mt-3" id="modelInfo" style="display: none;">
+                <div class="sub-card-title"><i class="fas fa-chart-line"></i> Qualidade dos Modelos (R²)</div>
+                <div class="row g-2 mt-1" id="r2Scores"></div>
             </div>
-            
+
             <div id="messageBox" class="mt-3"></div>
         </div>
-    </div>
 
-    <footer>
-        <div class="container">
-            <p><i class="fas fa-copyright"></i> 2025 SMART SANEAMENTO – v1.2 | Dashboard Inteligente de Saneamento</p>
-            <p class="mt-2">
-                <i class="fas fa-code"></i> Desenvolvido com <i class="fas fa-heart text-danger"></i> para o Projeto Integrador
+        <!-- ═══ PI 04 — CLUSTERIZAÇÃO + PCA 2D ═══ -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-project-diagram"></i></div>
+                <div>
+                    <div class="section-title">Clusterização de Unidades — K-Means + PCA 2D</div>
+                    <div class="section-subtitle">PI 04 · O2 — Segmentação por perfil de eficiência operacional · Silhouette Score</div>
+                </div>
+            </div>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:1rem;">
+                <i class="fas fa-info-circle" style="color:var(--blue-accent);"></i>
+                Agrupa unidades operacionais por perfil de eficiência usando K-Means.
+                A projeção PCA 2D reduz a dimensionalidade para interpretação visual dos clusters.
             </p>
+            <div class="row g-3 mb-3">
+                <div class="col-md-3">
+                    <label class="form-label"><i class="fas fa-layer-group"></i> Nº de Clusters (k)</label>
+                    <input type="number" id="pcaK" class="form-control" value="4" min="2" max="8">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label"><i class="fas fa-building"></i> Unidades Sintéticas</label>
+                    <input type="number" id="pcaNUnidades" class="form-control" value="120" min="20" max="500">
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button class="btn btn-main w-100" onclick="treinarClusters()">
+                        <i class="fas fa-play"></i> Treinar e Visualizar
+                    </button>
+                </div>
+            </div>
+            <div id="pcaMsg" class="mb-3"></div>
+            <div class="chart-container mt-2" style="height:420px;">
+                <canvas id="pcaChart"></canvas>
+            </div>
+            <div id="pcaInfo" class="mt-3"></div>
+        </div>
+
+        <!-- ═══ PI 04 — PAINEL DE ANOMALIAS ═══ -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div>
+                    <div class="section-title">Detecção de Anomalias — Isolation Forest</div>
+                    <div class="section-subtitle">PI 04 · O3 — Modo B operacional · Detecção sem rótulos prévios</div>
+                </div>
+            </div>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:1rem;">
+                <i class="fas fa-info-circle" style="color:var(--blue-accent);"></i>
+                Detecta anomalias em leituras de telemetria usando Isolation Forest.
+                Modo B (operacional): identifica alertas sem rótulos prévios.
+            </p>
+            <div class="row g-3 mb-3">
+                <div class="col-md-3">
+                    <label class="form-label"><i class="fas fa-thermometer-half"></i> Taxa de Contaminação</label>
+                    <input type="number" id="anomContaminacao" class="form-control" value="0.05" min="0.01" max="0.5" step="0.01">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label"><i class="fas fa-hashtag"></i> Qtd. Registros de Telemetria</label>
+                    <input type="number" id="anomQtd" class="form-control" value="200" min="50" max="2000">
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button class="btn btn-main w-100" onclick="detectarAnomalias()">
+                        <i class="fas fa-search"></i> Detectar Anomalias
+                    </button>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button class="btn btn-outline-secondary w-100" onclick="carregarHistoricoAnomalias()">
+                        <i class="fas fa-history"></i> Ver Histórico
+                    </button>
+                </div>
+            </div>
+            <div id="anomMsg" class="mb-3"></div>
+            <div id="anomResultado" class="mb-3"></div>
+            <div class="table-responsive">
+                <table class="table table-hover table-sm" id="anomTable" style="display:none">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th><i class="fas fa-clock"></i> Timestamp</th>
+                            <th><i class="fas fa-tachometer-alt"></i> Pressão (bar)</th>
+                            <th><i class="fas fa-battery-half"></i> Bateria (%)</th>
+                            <th><i class="fas fa-wifi"></i> RSSI (dBm)</th>
+                            <th><i class="fas fa-exclamation-circle"></i> Anomalia</th>
+                            <th><i class="fas fa-chart-bar"></i> Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="anomTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ═══ OCR HIDRÔMETRO ═══ -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-eye"></i></div>
+                <div>
+                    <div class="section-title">Leitura de Hidrômetro — Visão Computacional (OCR)</div>
+                    <div class="section-subtitle">PI 04 · O4 — Pipeline: OpenCV → Tesseract → Validação → Persistência</div>
+                </div>
+            </div>
+
+            <div class="alert alert-info mb-3">
+                <i class="fas fa-info-circle"></i>
+                Envia imagem de hidrômetro para o pipeline OCR (OpenCV + Tesseract). Retorna valor lido, confiança e validação do padrão numérico.
+            </div>
+
+            <div id="tesseractStatus" class="mb-3"></div>
+
+            <div class="sub-card">
+                <div class="sub-card-title"><i class="fas fa-camera"></i> Enviar Imagem</div>
+                <form class="row g-3" onsubmit="event.preventDefault(); lerHidrometro();">
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="fas fa-camera"></i> Imagem do Hidrômetro</label>
+                        <input type="file" id="hidrometroFile" accept="image/*" class="form-control">
+                        <div class="mt-2" id="hidrometroPreview"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label"><i class="fas fa-tag"></i> Sensor ID (opcional)</label>
+                        <input type="text" id="hidrometroSensorId" class="form-control" placeholder="ex: SEN-001">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label"><i class="fas fa-building"></i> Unidade ID (opcional)</label>
+                        <input type="text" id="hidrometroUnidadeId" class="form-control" placeholder="ex: UND-042">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label"><i class="fas fa-check-double"></i> Valor Real — Ground Truth (opcional)</label>
+                        <input type="number" id="hidrometroGroundTruth" class="form-control" placeholder="ex: 1234.5" step="0.1">
+                    </div>
+                    <div class="col-md-8 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-main">
+                            <i class="fas fa-search"></i> Processar OCR
+                        </button>
+                        <button type="button" onclick="listarLeiturasOCR()" class="btn btn-outline-primary">
+                            <i class="fas fa-history"></i> Ver Histórico
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="hidrometroMsg" class="mt-3"></div>
+
+            <!-- Resultado OCR -->
+            <div id="hidrometroResultado" style="display:none;" class="sub-card mt-3">
+                <div class="sub-card-title"><i class="fas fa-poll"></i> Resultado OCR</div>
+                <div class="row g-3 text-center">
+                    <div class="col-md-3">
+                        <div style="font-size:0.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;">Valor Lido</div>
+                        <div id="ocrValor" style="font-size:2rem;font-weight:700;color:var(--blue-accent);">—</div>
+                        <div style="font-size:0.8rem;color:var(--text-dim);">m³</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div style="font-size:0.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;">Confiança OCR</div>
+                        <div id="ocrConfianca" style="font-size:2rem;font-weight:700;color:var(--teal-light);">—</div>
+                        <div style="font-size:0.8rem;color:var(--text-dim);">%</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div style="font-size:0.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;">Leitura Válida</div>
+                        <div id="ocrValida" style="font-size:1.4rem;font-weight:700;margin-top:6px;">—</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div style="font-size:0.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;">Texto Bruto OCR</div>
+                        <div id="ocrTextoBruto" style="font-size:1rem;font-weight:500;color:var(--text-muted);font-family:monospace;margin-top:6px;">—</div>
+                    </div>
+                </div>
+                <div id="ocrAvaliacao" class="mt-3" style="display:none;">
+                    <div style="font-size:0.82rem;color:var(--text-dim);margin-bottom:6px;">Avaliação vs. Ground Truth</div>
+                    <div id="ocrAvaliacaoConteudo"></div>
+                </div>
+            </div>
+
+            <!-- Tabela histórico -->
+            <div id="hidrometroHistorico" style="display:none;" class="mt-3">
+                <div class="sub-card-title mt-2"><i class="fas fa-history"></i> Histórico de Leituras OCR</div>
+                <div style="overflow-x:auto;">
+                    <table class="table table-sm" style="font-size:0.85rem;">
+                        <thead>
+                            <tr>
+                                <th>Data/Hora</th>
+                                <th>Sensor</th>
+                                <th>Unidade</th>
+                                <th>Valor (m³)</th>
+                                <th>Confiança</th>
+                                <th>Válida</th>
+                                <th>Texto Bruto</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hidrometroHistoricoBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ VIABILIDADE ECONÔMICA ═══ -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-dollar-sign"></i></div>
+                <div>
+                    <div class="section-title">Viabilidade Econômica — Implantação Real</div>
+                    <div class="section-subtitle">CAPEX · OPEX · ROI · Escala completa Saneago S.A. (221 municípios · 6,1 mi habitantes)</div>
+                </div>
+            </div>
+
+            <!-- Frase de impacto -->
+            <div class="alert alert-info mb-3">
+                <i class="fas fa-quote-left"></i>
+                O piloto com <strong>8 DMCs</strong> representa menos de <strong>0,01%</strong> da rede Saneago, mas valida a metodologia.
+                Escalado para toda a rede, o sistema atua sobre uma perda de <strong>R$ 798 milhões/ano</strong> —
+                a redução de apenas <strong>1 ponto percentual</strong> no índice de perdas representa
+                <strong>R$ 28 milhões de receita recuperada por ano.</strong>
+            </div>
+
+            <!-- Escala: piloto vs rede completa -->
+            <div class="sub-card mb-3">
+                <div class="sub-card-title"><i class="fas fa-expand-arrows-alt"></i> Escala do Impacto — Piloto vs. Rede Completa</div>
+                <div class="row g-3 mt-1">
+                    <div class="col-md-4">
+                        <div style="font-size:0.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Contexto Saneago (rede total)</div>
+                        <table style="width:100%;font-size:0.83rem;border-collapse:collapse;">
+                            <tr><td style="color:var(--text-muted);padding:3px 0;">Municípios atendidos</td><td style="text-align:right;color:var(--text-primary);">221</td></tr>
+                            <tr><td style="color:var(--text-muted);padding:3px 0;">Ligações de água</td><td style="text-align:right;color:var(--text-primary);">~2,1 milhões</td></tr>
+                            <tr><td style="color:var(--text-muted);padding:3px 0;">Faturamento anual</td><td style="text-align:right;color:var(--text-primary);">~R$ 2,8 bi/ano</td></tr>
+                            <tr><td style="color:var(--text-muted);padding:3px 0;">Índice de perda atual</td><td style="text-align:right;color:var(--warning);font-weight:600;">28,5%</td></tr>
+                            <tr style="border-top:1px solid var(--border);font-weight:600;"><td style="padding:4px 0;color:var(--danger);">Perda total/ano</td><td style="text-align:right;color:var(--danger);">R$ 798 mi/ano</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-4">
+                        <div style="font-size:0.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Piloto — prova de conceito</div>
+                        <table style="width:100%;font-size:0.83rem;border-collapse:collapse;">
+                            <tr><td style="color:var(--text-muted);padding:3px 0;">DMCs monitorados</td><td style="text-align:right;color:var(--text-primary);">8</td></tr>
+                            <tr><td style="color:var(--text-muted);padding:3px 0;">Pontos OCR (hidrômetros)</td><td style="text-align:right;color:var(--text-primary);">20</td></tr>
+                            <tr><td style="color:var(--text-muted);padding:3px 0;">Cobertura da rede</td><td style="text-align:right;color:var(--text-primary);">&lt; 0,01%</td></tr>
+                            <tr><td style="color:var(--text-muted);padding:3px 0;">Perda no escopo piloto</td><td style="text-align:right;color:var(--text-primary);">~R$ 3 mi/ano</td></tr>
+                            <tr style="border-top:1px solid var(--border);font-weight:600;"><td style="padding:4px 0;color:var(--blue-accent);">CAPEX piloto</td><td style="text-align:right;color:var(--blue-accent);">R$ 63.550</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-4">
+                        <div style="font-size:0.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Escala completa (projeção)</div>
+                        <table style="width:100%;font-size:0.83rem;border-collapse:collapse;">
+                            <tr><td style="color:var(--text-muted);padding:3px 0;">CAPEX estimado</td><td style="text-align:right;color:var(--text-primary);">R$ 8–15 mi</td></tr>
+                            <tr><td style="color:var(--text-muted);padding:3px 0;">Meta de perda (SNIS)</td><td style="text-align:right;color:var(--text-primary);">22%</td></tr>
+                            <tr><td style="color:var(--text-muted);padding:3px 0;">Redução de 1 ponto %</td><td style="text-align:right;color:var(--success);font-weight:600;">R$ 28 mi/ano</td></tr>
+                            <tr><td style="color:var(--text-muted);padding:3px 0;">Redução de 6,5 pontos %</td><td style="text-align:right;color:var(--success);font-weight:600;">R$ 182 mi/ano</td></tr>
+                            <tr style="border-top:1px solid var(--border);font-weight:600;"><td style="padding:4px 0;color:var(--success);">Payback (escala)</td><td style="text-align:right;color:var(--success);">&lt; 1 mês</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CAPEX detalhado + OPEX -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-7">
+                    <div class="sub-card h-100">
+                        <div class="sub-card-title"><i class="fas fa-tools"></i> CAPEX — Investimento Inicial (Piloto 8 DMCs + 20 OCR)</div>
+                        <div class="row g-2 mt-1">
+                            <div class="col-6">
+                                <div style="font-size:0.72rem;color:var(--text-dim);text-transform:uppercase;margin-bottom:6px;">Infraestrutura TI</div>
+                                <table style="width:100%;font-size:0.82rem;border-collapse:collapse;">
+                                    <tr><td style="color:var(--text-muted);padding:2px 0;">Servidor / VM Cloud</td><td style="text-align:right;color:var(--text-primary);">R$ 15.000</td></tr>
+                                    <tr><td style="color:var(--text-muted);padding:2px 0;">MongoDB Atlas</td><td style="text-align:right;color:var(--text-primary);">R$ 1.500</td></tr>
+                                    <tr><td style="color:var(--text-muted);padding:2px 0;">Domínio + SSL</td><td style="text-align:right;color:var(--text-primary);">R$ 150</td></tr>
+                                    <tr style="border-top:1px solid var(--border-soft);font-weight:600;"><td style="padding:3px 0;color:var(--blue-accent);">Subtotal</td><td style="text-align:right;color:var(--blue-accent);">R$ 16.650</td></tr>
+                                </table>
+                                <div style="font-size:0.72rem;color:var(--text-dim);text-transform:uppercase;margin:10px 0 6px;">Sensores IoT</div>
+                                <table style="width:100%;font-size:0.82rem;border-collapse:collapse;">
+                                    <tr><td style="color:var(--text-muted);padding:2px 0;">Sensores LoRaWAN (×8)</td><td style="text-align:right;color:var(--text-primary);">R$ 8.000</td></tr>
+                                    <tr><td style="color:var(--text-muted);padding:2px 0;">Gateways (×2)</td><td style="text-align:right;color:var(--text-primary);">R$ 4.500</td></tr>
+                                    <tr><td style="color:var(--text-muted);padding:2px 0;">Instalação</td><td style="text-align:right;color:var(--text-primary);">R$ 2.400</td></tr>
+                                    <tr style="border-top:1px solid var(--border-soft);font-weight:600;"><td style="padding:3px 0;color:var(--blue-accent);">Subtotal</td><td style="text-align:right;color:var(--blue-accent);">R$ 14.900</td></tr>
+                                </table>
+                            </div>
+                            <div class="col-6">
+                                <div style="font-size:0.72rem;color:var(--text-dim);text-transform:uppercase;margin-bottom:6px;">OCR Hidrômetros</div>
+                                <table style="width:100%;font-size:0.82rem;border-collapse:collapse;">
+                                    <tr><td style="color:var(--text-muted);padding:2px 0;">Câmeras IP (×20)</td><td style="text-align:right;color:var(--text-primary);">R$ 9.000</td></tr>
+                                    <tr><td style="color:var(--text-muted);padding:2px 0;">Instalação</td><td style="text-align:right;color:var(--text-primary);">R$ 3.000</td></tr>
+                                    <tr><td style="color:var(--text-muted);padding:2px 0;">Customização</td><td style="text-align:right;color:var(--text-primary);">R$ 20.000</td></tr>
+                                    <tr style="border-top:1px solid var(--border-soft);font-weight:600;"><td style="padding:3px 0;color:var(--blue-accent);">Subtotal</td><td style="text-align:right;color:var(--blue-accent);">R$ 32.000</td></tr>
+                                </table>
+                                <div style="margin-top:16px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+                                    <span style="font-size:0.82rem;color:var(--text-muted);">CAPEX Total</span>
+                                    <span style="font-size:1.3rem;font-weight:700;color:var(--blue-accent);">R$ 63.550</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="sub-card h-100">
+                        <div class="sub-card-title"><i class="fas fa-sync-alt"></i> OPEX — Custo Operacional Mensal</div>
+                        <table style="width:100%;font-size:0.83rem;border-collapse:collapse;margin-top:8px;">
+                            <tr><td style="color:var(--text-muted);padding:4px 0;">Servidor / VM Cloud</td><td style="text-align:right;color:var(--text-primary);">R$ 1.200</td></tr>
+                            <tr><td style="color:var(--text-muted);padding:4px 0;">MongoDB Atlas M10</td><td style="text-align:right;color:var(--text-primary);">R$ 285</td></tr>
+                            <tr><td style="color:var(--text-muted);padding:4px 0;">Conectividade LoRaWAN</td><td style="text-align:right;color:var(--text-primary);">R$ 180</td></tr>
+                            <tr><td style="color:var(--text-muted);padding:4px 0;">Manutenção / suporte</td><td style="text-align:right;color:var(--text-primary);">R$ 500</td></tr>
+                            <tr style="border-top:1px solid var(--border);font-weight:600;">
+                                <td style="padding:6px 0;color:var(--teal-light);">Total/mês</td>
+                                <td style="text-align:right;color:var(--teal-light);font-size:1.1rem;">R$ 2.165</td>
+                            </tr>
+                            <tr><td style="color:var(--text-dim);font-size:0.78rem;" colspan="2">≈ R$ 25.980/ano</td></tr>
+                        </table>
+                        <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:10px;">
+                            <div class="sub-card-title" style="margin-bottom:8px;"><i class="fas fa-chart-line"></i> ROI — Ganhos Anuais (piloto)</div>
+                            <table style="width:100%;font-size:0.82rem;border-collapse:collapse;">
+                                <tr><td style="color:var(--text-muted);padding:2px 0;">Redução de perdas</td><td style="text-align:right;color:var(--text-primary);">R$ 800.000</td></tr>
+                                <tr><td style="color:var(--text-muted);padding:2px 0;">Leitura manual eliminada</td><td style="text-align:right;color:var(--text-primary);">R$ 450.000</td></tr>
+                                <tr><td style="color:var(--text-muted);padding:2px 0;">Rupturas evitadas</td><td style="text-align:right;color:var(--text-primary);">R$ 800.000</td></tr>
+                                <tr><td style="color:var(--text-muted);padding:2px 0;">Conformidade SNIS</td><td style="text-align:right;color:var(--text-primary);">R$ 75.000</td></tr>
+                                <tr style="border-top:1px solid var(--border);font-weight:600;">
+                                    <td style="padding:4px 0;color:var(--success);">Total/ano</td>
+                                    <td style="text-align:right;color:var(--success);">R$ 2.125.000</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 cards de resumo -->
+            <div class="sub-card">
+                <div class="row g-0 text-center">
+                    <div class="col-md-3" style="border-right:1px solid var(--border);padding:14px 8px;">
+                        <div style="font-size:0.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;">CAPEX piloto</div>
+                        <div style="font-size:1.6rem;font-weight:700;color:var(--blue-accent);">R$ 63,5k</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);">8 DMCs + 20 OCR</div>
+                    </div>
+                    <div class="col-md-3" style="border-right:1px solid var(--border);padding:14px 8px;">
+                        <div style="font-size:0.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;">OPEX mensal</div>
+                        <div style="font-size:1.6rem;font-weight:700;color:var(--teal-light);">R$ 2,2k</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);">Operação contínua</div>
+                    </div>
+                    <div class="col-md-3" style="border-right:1px solid var(--border);padding:14px 8px;">
+                        <div style="font-size:0.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;">Perda total Saneago</div>
+                        <div style="font-size:1.6rem;font-weight:700;color:var(--danger);">R$ 798M</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);">28,5% da rede · SNIS 2023</div>
+                    </div>
+                    <div class="col-md-3" style="padding:14px 8px;">
+                        <div style="font-size:0.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;">1% de melhoria vale</div>
+                        <div style="font-size:1.6rem;font-weight:700;color:var(--success);">R$ 28M</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);">Receita recuperada/ano</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="font-size:0.75rem;color:var(--text-dim);margin-top:10px;">
+                <i class="fas fa-info-circle"></i>
+                Fontes: SNIS 2023 · ABCON 2024 · Relatório Anual Saneago 2023 · Benchmarks de mercado para utilities de saneamento.
+                O piloto valida a metodologia — a escala completa é proporcional ao tamanho da rede.
+            </div>
+        </div>
+
+    </div><!-- /page-content -->
+
+    <!-- ══════════════════════════ FOOTER ══════════════════════════ -->
+    <footer>
+        <div>
+            <span class="footer-brand">SMART SANEAMENTO v1.3</span>
+            <span class="footer-pipe">|</span>
+            SENAI FATESG · Saneago S.A.
+            <span class="footer-pipe">|</span>
+            USINA I.A. — Fagner Vieira
+            <span class="footer-pipe">|</span>
+            Goiânia-GO · 2026
+        </div>
+        <div class="mt-1" style="color:var(--text-dim);">
+            Plataforma de gestão analítica de indicadores de saneamento básico · MongoDB Atlas · Flask · Scikit-learn
         </div>
     </footer>
 
-    <!-- Chart.js - Carregado antes do script principal -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" 
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"
             onerror="console.error('Erro ao carregar Chart.js do CDN'); alert('Erro: Não foi possível carregar Chart.js. Verifique sua conexão com a internet.');"></script>
-    
+
     <script>
         let token = null;
         let historicalChart = null;
@@ -872,16 +1342,16 @@
                 const form = document.querySelector('form[onsubmit*="login"]');
                 btn = form?.querySelector('button[type="submit"]');
             }
-            
+
             if (!btn) {
                 showAlert("authMsg", "error", "Erro: Botão não encontrado");
                 return;
             }
-            
+
             const originalText = btn.innerHTML;
             btn.innerHTML = '<span class="spinner"></span> Autenticando...';
             btn.disabled = true;
-            
+
             const user = document.getElementById("user").value;
             const pass = document.getElementById("pass").value;
             try {
@@ -907,19 +1377,19 @@
             try {
                 const periodo = document.getElementById("periodoSelect").value;
                 const anosFuturos = document.getElementById("anosFuturosSelect").value;
-                
+
                 // Carrega dados históricos + previsões
                 const data = await apiFetch(apiUrl(`/api/previsoes_futuras?periodo=${periodo}&anos_futuros=${anosFuturos}`));
-                
+
                 // Verifica se os dados existem
                 if (!data || !data.historico || !data.historico.anos || data.historico.anos.length === 0) {
                     showAlert("authMsg","error","Nenhum dado histórico encontrado.");
                     return;
                 }
-                
+
                 const hist = data.historico;
                 const prev = data.previsoes;
-                
+
                 // Atualiza tabela apenas com dados históricos
                 const tbody = document.querySelector("#historicalTable tbody");
                 tbody.innerHTML = "";
@@ -935,7 +1405,7 @@
                                     </button></td>`;
                     tbody.appendChild(tr);
                 });
-                
+
                 // Adiciona previsões na tabela (opcional, com estilo diferente)
                 if (prev.anos && prev.anos.length > 0) {
                     prev.anos.forEach((ano, i) => {
@@ -950,7 +1420,7 @@
                         tbody.appendChild(tr);
                     });
                 }
-                
+
                 // Verifica se Chart.js está disponível
                 if (typeof Chart === 'undefined') {
                     console.error('Chart.js não está carregado!');
@@ -967,7 +1437,6 @@
                 }
 
                 // Esconde loading e mostra canvas ANTES de criar o Chart
-                // (o browser precisa recalcular o layout para o canvas ter height > 0)
                 const loadingEl = document.getElementById("historicalChartLoading");
                 if (loadingEl) loadingEl.style.display = 'none';
                 canvas.style.display = 'block';
@@ -984,23 +1453,23 @@
                     showAlert("authMsg","error","Erro ao criar gráfico.");
                     return;
                 }
-                
+
                 // Combina anos históricos + previsões
                 const todosAnos = [...hist.anos, ...(prev.anos || [])];
                 const anoLimite = data.modelo_info?.ano_limite_historico || Math.max(...hist.anos);
                 const prevLen = prev.anos?.length || 0;
                 const ultimaAguaHistorica = hist.agua_cobertura[hist.agua_cobertura.length - 1];
                 const ultimoEsgotoHistorico = hist.esgoto_cobertura[hist.esgoto_cobertura.length - 1];
-                
+
                 // Prepara datasets: histórico (sólido) + previsões (tracejado)
                 const datasets = [];
-                
+
                 // Água - Histórico
                 datasets.push({
                     label: "Água (%) - Histórico",
                     data: [...hist.agua_cobertura, ...Array(prevLen).fill(null)],
-                    borderColor: "#3b82f6",
-                    backgroundColor: "rgba(59, 130, 246, 0.1)",
+                    borderColor: "#42A5F5",
+                    backgroundColor: "rgba(66, 165, 245, 0.08)",
                     fill: false,
                     tension: 0.4,
                     pointRadius: 5,
@@ -1008,7 +1477,7 @@
                     borderWidth: 2,
                     spanGaps: true
                 });
-                
+
                 // Água - Previsões (tracejado)
                 if (prev.anos && prev.anos.length > 0 && prev.agua_cobertura) {
                     datasets.push({
@@ -1018,8 +1487,8 @@
                             ultimaAguaHistorica,
                             ...prev.agua_cobertura
                         ],
-                        borderColor: "#3b82f6",
-                        backgroundColor: "rgba(59, 130, 246, 0.05)",
+                        borderColor: "#42A5F5",
+                        backgroundColor: "rgba(66, 165, 245, 0.04)",
                         borderDash: [5, 5],
                         fill: false,
                         tension: 0.4,
@@ -1030,13 +1499,13 @@
                         spanGaps: true
                     });
                 }
-                
+
                 // Esgoto - Histórico
                 datasets.push({
                     label: "Esgoto (%) - Histórico",
                     data: [...hist.esgoto_cobertura, ...Array(prevLen).fill(null)],
-                    borderColor: "#10b981",
-                    backgroundColor: "rgba(16, 185, 129, 0.1)",
+                    borderColor: "#26C6DA",
+                    backgroundColor: "rgba(38, 198, 218, 0.08)",
                     fill: false,
                     tension: 0.4,
                     pointRadius: 5,
@@ -1044,7 +1513,7 @@
                     borderWidth: 2,
                     spanGaps: true
                 });
-                
+
                 // Esgoto - Previsões (tracejado)
                 if (prev.anos && prev.anos.length > 0 && prev.esgoto_cobertura) {
                     datasets.push({
@@ -1054,8 +1523,8 @@
                             ultimoEsgotoHistorico,
                             ...prev.esgoto_cobertura
                         ],
-                        borderColor: "#10b981",
-                        backgroundColor: "rgba(16, 185, 129, 0.05)",
+                        borderColor: "#26C6DA",
+                        backgroundColor: "rgba(38, 198, 218, 0.04)",
                         borderDash: [5, 5],
                         fill: false,
                         tension: 0.4,
@@ -1066,7 +1535,7 @@
                         spanGaps: true
                     });
                 }
-                
+
                 historicalChart = new Chart(ctx, {
                     type:"line",
                     data:{
@@ -1074,28 +1543,32 @@
                         datasets: datasets
                     },
                     options:{
-                        responsive:true, 
+                        responsive:true,
                         maintainAspectRatio:false,
                         plugins: {
                             legend: {
                                 display: true,
                                 position: 'top',
+                                labels: { color: '#8ca0b8', font: { size: 12 } }
                             },
                             title: {
                                 display: true,
-                                text: 'Evolução Histórica e Previsões Futuras (ML)',
-                                font: { size: 16, weight: 'bold' }
+                                text: 'Evolução Histórica e Previsões Futuras (Regressão Linear)',
+                                color: '#e8edf4',
+                                font: { size: 14, weight: '600' }
                             },
                             tooltip: {
+                                backgroundColor: '#0d1f35',
+                                borderColor: '#1e3a5f',
+                                borderWidth: 1,
+                                titleColor: '#e8edf4',
+                                bodyColor: '#8ca0b8',
                                 callbacks: {
                                     label: function(context) {
                                         let label = context.dataset.label || '';
-                                        if (label) {
-                                            label += ': ';
-                                        }
+                                        if (label) label += ': ';
                                         if (context.parsed.y !== null) {
                                             label += context.parsed.y.toFixed(2) + '%';
-                                            // Adiciona indicador se for previsão
                                             if (context.dataset.label && context.dataset.label.includes('Previsão')) {
                                                 label += ' (ML)';
                                             }
@@ -1109,21 +1582,29 @@
                             y: {
                                 beginAtZero: true,
                                 max: 100,
+                                grid: { color: 'rgba(30, 58, 95, 0.6)' },
+                                ticks: { color: '#5a7a9a', font: { size: 11 } },
                                 title: {
                                     display: true,
-                                    text: 'Cobertura (%)'
+                                    text: 'Cobertura (%)',
+                                    color: '#5a7a9a',
+                                    font: { size: 11 }
                                 }
                             },
                             x: {
+                                grid: { color: 'rgba(30, 58, 95, 0.6)' },
+                                ticks: { color: '#5a7a9a', font: { size: 11 } },
                                 title: {
                                     display: true,
-                                    text: 'Ano'
+                                    text: 'Ano',
+                                    color: '#5a7a9a',
+                                    font: { size: 11 }
                                 }
                             }
                         }
                     }
                 });
-                
+
                 console.log('Gráfico histórico + previsões criado com sucesso!');
             } catch(e) {
                 console.error('Erro ao carregar dados históricos:', e);
@@ -1139,7 +1620,7 @@
                        <p class="mb-0"><small>Ou clique duas vezes em: <code>iniciar_servidor.bat</code></small></p>`
                     : `Erro: ${e.message}`;
                 showAlert("authMsg","error", errorMsg);
-                
+
                 // Esconde loading se houver
                 const loadingEl = document.getElementById("historicalChartLoading");
                 if (loadingEl) {
@@ -1150,721 +1631,537 @@
 
         async function deleteData(ano, periodo) {
             if (!requireAuth("authMsg")) return;
-            if (!confirm(`Deseja realmente deletar os dados de ${ano}?`)) return;
+            if (!confirm(`Confirmar exclusão dos dados de ${ano} (${periodo})?`)) return;
             try {
-                const data = await apiFetch(apiUrl("/api/deletar_dados"), {
-                    method:"POST",
-                    body: JSON.stringify({ano, periodo})
+                await apiFetch(apiUrl("/api/deletar_dados"), {
+                    method: "POST",
+                    body: JSON.stringify({ ano: parseInt(ano), periodo })
                 });
-                showAlert("authMsg","success", data.message || "Dados removidos com sucesso!");
+                showAlert("authMsg", "success", `Dados de ${ano} excluídos com sucesso.`);
                 loadHistoricalData();
             } catch(e) {
-                showAlert("authMsg","error", e.message);
+                showAlert("authMsg", "error", `Erro ao excluir: ${e.message}`);
             }
         }
 
         async function clearInsertedData() {
             if (!requireAuth("authMsg")) return;
-            if (!confirm("Deseja limpar todos os dados futuros?")) return;
+            if (!confirm("Remover todos os registros de previsões futuras inseridos manualmente?")) return;
             try {
-                const data = await apiFetch(apiUrl("/api/limpar_dados_inseridos"), {
-                    method:"POST"
-                });
-                showAlert("authMsg","success", data.message || "Dados limpos!");
+                await apiFetch(apiUrl("/api/limpar_dados_inseridos"), { method: "POST" });
+                showAlert("authMsg", "success", "Registros futuros removidos.");
                 loadHistoricalData();
             } catch(e) {
-                showAlert("authMsg","error", e.message);
+                showAlert("authMsg", "error", `Erro: ${e.message}`);
             }
         }
 
-        async function generateSimulatedTelemetry(event) {
-            if (!requireAuth("telemetryMsg")) return;
-            const quantidade = parseInt(document.getElementById("telemetryQty").value) || 100;
-            const periodo_dias = parseInt(document.getElementById("telemetryPeriod").value) || 7;
-            const intervalo_minutos = parseInt(document.getElementById("telemetryInterval").value) || 60;
-            const incluir_anomalias = document.getElementById("telemetryAnomalies").value === "true";
-
-            // Encontra o botão de submit do formulário
-            let btn = null;
-            if (event && event.target) {
-                btn = event.target.closest('form')?.querySelector('button[type="submit"]');
-            }
-            if (!btn) {
-                // Fallback: busca o primeiro botão do tipo submit no formulário de telemetria
-                const form = document.querySelector('form[onsubmit*="generateSimulatedTelemetry"]');
-                btn = form?.querySelector('button[type="submit"]');
-            }
-            
-            if (!btn) {
-                showAlert("telemetryMsg", "error", "Erro: Botão não encontrado");
-                return;
-            }
-            
-            const originalText = btn.innerHTML;
-            btn.innerHTML = '<span class="spinner"></span> Gerando...';
-            btn.disabled = true;
-            
-            try {
-                const payload = {
-                    quantidade: quantidade,
-                    periodo_dias: periodo_dias,
-                    intervalo_minutos: intervalo_minutos,
-                    incluir_anomalias: incluir_anomalias,
-                    inserir_banco: true
-                };
-                
-                const data = await apiFetch(apiUrl("/api/gerar_telemetria_simulada"), {
-                    method: "POST",
-                    body: JSON.stringify(payload)
-                });
-                
-                const stats = data.estatisticas || {};
-                let msg = `<i class="fas fa-check-circle"></i> <strong>Dados gerados com sucesso!</strong><br>`;
-                msg += `📊 Registros gerados: ${data.registros_gerados || 0}<br>`;
-                msg += `✅ Inseridos no banco: ${data.inseridos_banco || 0}<br>`;
-                if (stats.dmcs_unicos) msg += `📡 DMCs únicos: ${stats.dmcs_unicos}<br>`;
-                if (stats.pressao_media) msg += `💧 Pressão média: ${stats.pressao_media} bar<br>`;
-                if (stats.anomalias) msg += `⚠️ Anomalias: ${stats.anomalias} (${stats.percentual_anomalias}%)<br>`;
-                
-                showAlert("telemetryMsg", "success", msg);
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            } catch(e) {
-                showAlert("telemetryMsg", "error", `<i class="fas fa-exclamation-circle"></i> Erro: ${e.message}`);
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            }
-        }
-        
-        async function generateSimulatedTelemetryPreview(event) {
-            if (!requireAuth("telemetryMsg")) return;
-            const quantidade = parseInt(document.getElementById("telemetryQty").value) || 100;
-            const periodo_dias = parseInt(document.getElementById("telemetryPeriod").value) || 7;
-            const intervalo_minutos = parseInt(document.getElementById("telemetryInterval").value) || 60;
-            const incluir_anomalias = document.getElementById("telemetryAnomalies").value === "true";
-            
-            // Encontra o botão que disparou o evento
-            let btn = null;
-            if (event && event.target) {
-                btn = event.target;
-            }
-            if (!btn) {
-                // Fallback: busca o botão de preview
-                btn = document.querySelector('button[onclick*="generateSimulatedTelemetryPreview"]');
-            }
-            
-            if (!btn) {
-                showAlert("telemetryMsg", "error", "Erro: Botão não encontrado");
-                return;
-            }
-            
-            const originalText = btn.innerHTML;
-            btn.innerHTML = '<span class="spinner"></span> Gerando...';
-            btn.disabled = true;
-            
-            try {
-                const payload = {
-                    quantidade: Math.min(quantidade, 50), // Limita preview a 50 registros
-                    periodo_dias: periodo_dias,
-                    intervalo_minutos: intervalo_minutos,
-                    incluir_anomalias: incluir_anomalias,
-                    inserir_banco: false
-                };
-                
-                const data = await apiFetch(apiUrl("/api/gerar_telemetria_simulada"), {
-                    method: "POST",
-                    body: JSON.stringify(payload)
-                });
-                
-                const stats = data.estatisticas || {};
-                let msg = `<i class="fas fa-eye"></i> <strong>Pré-visualização (${data.registros_gerados} registros)</strong><br>`;
-                msg += `📡 DMCs: ${stats.dmcs_unicos || 0}<br>`;
-                msg += `💧 Pressão: ${stats.pressao_min || 0} - ${stats.pressao_max || 0} bar (média: ${stats.pressao_media || 0})<br>`;
-                msg += `🔋 Bateria: ${stats.bateria_min || 0} - 100% (média: ${stats.bateria_media || 0}%)<br>`;
-                if (stats.anomalias) msg += `⚠️ Anomalias: ${stats.anomalias} (${stats.percentual_anomalias}%)<br>`;
-                msg += `<br><small class="text-muted">Dados não foram inseridos no banco. Use "Gerar e Inserir" para salvar.</small>`;
-                
-                // Mostra amostra dos dados
-                if (data.registros && data.registros.length > 0) {
-                    msg += `<br><br><strong>Amostra dos dados:</strong><br>`;
-                    msg += `<pre class="bg-light p-2 rounded small" style="max-height: 200px; overflow-y: auto;">`;
-                    msg += JSON.stringify(data.registros.slice(0, 3), null, 2);
-                    msg += `</pre>`;
-                }
-                
-                showAlert("telemetryMsg", "info", msg);
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            } catch(e) {
-                showAlert("telemetryMsg", "error", `<i class="fas fa-exclamation-circle"></i> Erro: ${e.message}`);
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            }
-        }
-        
-        async function importTelemetryData(event) {
-            if (!requireAuth("telemetryMsg")) return;
-            // Encontra o botão que disparou o evento
-            let btn = null;
-            if (event && event.target) {
-                btn = event.target.closest('button');
-            }
-            if (!btn) {
-                // Fallback: busca o botão de importar telemetria
-                btn = document.querySelector('button[onclick*="importTelemetryData"]');
-            }
-            
-            if (!btn) {
-                showAlert("telemetryMsg", "error", "Erro: Botão não encontrado");
-                return;
-            }
-            
-            const originalText = btn.innerHTML;
-            btn.innerHTML = '<span class="spinner"></span> Importando...';
-            btn.disabled = true;
-            
-            try {
-                const sample = {
-                    registros: [
-                        {"timestamp": Date.now()/1000, "dmc_id":"DMC-TRD-001","pressure_bar":3.4,"battery_pct":88,"rssi_dbm":-110,"snr_db":6.2,"fw_ver":"1.2.0","status":"OK"},
-                        {"timestamp": Date.now()/1000, "dmc_id":"DMC-TRD-002","pressure_bar":0.3,"battery_pct":76,"rssi_dbm":-115,"snr_db":5.1,"fw_ver":"1.2.0","status":"OK"}
-                    ]
-                };
-                const data = await apiFetch(apiUrl("/api/importar_telemetria"), {method:"POST", body: JSON.stringify(sample)});
-                showAlert("telemetryMsg","success", `<i class="fas fa-check"></i> ${data.message} (inseridos: ${data.inseridos}, erros: ${data.erros})`);
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            } catch(e) {
-                showAlert("telemetryMsg","error", e.message);
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            }
-        }
-
-        async function generateMonthlyReport(event) {
-            if (!requireAuth("telemetryMsg")) return;
-            // Encontra o botão que disparou o evento
-            let btn = null;
-            if (event && event.target) {
-                btn = event.target.closest('button');
-            }
-            if (!btn) {
-                // Fallback: busca o botão de gerar relatório
-                btn = document.querySelector('button[onclick*="generateMonthlyReport"]');
-            }
-            
-            if (!btn) {
-                showAlert("telemetryMsg", "error", "Erro: Botão não encontrado");
-                return;
-            }
-            
-            const originalText = btn.innerHTML;
-            btn.innerHTML = '<span class="spinner"></span> Gerando...';
-            btn.disabled = true;
-            
-            try {
-                const data = await apiFetch(apiUrl("/api/relatorios/mensal"), {method:"POST"});
-                showAlert("telemetryMsg","success", `<i class="fas fa-file-pdf"></i> Relatório gerado: ${data.arquivo}`);
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            } catch(e) {
-                showAlert("telemetryMsg","error", e.message);
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            }
-        }
-
-        async function simulateInvestment(event) {
-            // Encontra o botão de submit do formulário
-            let btn = null;
-            if (event && event.target) {
-                btn = event.target.closest('form')?.querySelector('button[type="submit"]');
-            }
-            if (!btn) {
-                // Fallback: busca o botão de submit no formulário de simulação
-                const form = document.querySelector('form[onsubmit*="simulateInvestment"]');
-                btn = form?.querySelector('button[type="submit"]');
-            }
-            
-            if (!btn) {
-                showAlert("messageBox", "error", "Erro: Botão não encontrado");
-                return;
-            }
-            
-            const originalText = btn.innerHTML;
-            btn.innerHTML = '<span class="spinner"></span> Simulando...';
-            btn.disabled = true;
-            
-            try {
-                const anoInicio = parseInt(document.getElementById("anoInicio").value);
-                const anoFim = parseInt(document.getElementById("anoFim").value);
-                const crescimentoPop = parseFloat(document.getElementById("crescimentoPop").value);
-                
-                let custom = {};
-                try { custom = JSON.parse(document.getElementById("investimentosJson").value || "{}"); }
-                catch { 
-                    showAlert("messageBox","error","JSON de investimentos inválido. Verifique a sintaxe.");
-                    btn.innerHTML = originalText;
-                    btn.disabled = false;
-                    return;
-                }
-                
-                const anos = Array.from({length: (anoFim-anoInicio+1)}, (_,i)=> anoInicio+i);
-                const investAgua = anos.map(a => custom[a]?.agua ?? 0);
-                const investEsgoto = anos.map(a => custom[a]?.esgoto ?? 0);
-                
-                const data = await apiFetch(apiUrl("/api/simulacao_investimento"), {
-                    method:"POST",
-                    body: JSON.stringify({
-                        anos_futuros: anos,
-                        invest_agua: investAgua,
-                        invest_esgoto: investEsgoto
-                    })
-                });
-                
-                const tbody = document.querySelector("#simulationTable tbody");
-                tbody.innerHTML = "";
-                data.anos.forEach((ano,i)=>{
-                    const tr = document.createElement("tr");
-                    tr.innerHTML = `<td><strong>${ano}</strong></td>
-                                    <td>${(data.populacao[i] || 0).toLocaleString()}</td>
-                                    <td><span class="badge bg-primary">${(data.proj_agua_cobertura[i] || 0).toFixed(2)}%</span></td>
-                                    <td><span class="badge bg-success">${(data.proj_esgoto_cobertura[i] || 0).toFixed(2)}%</span></td>
-                                    <td><span class="badge bg-warning">${(data.perdas_previstas[i] || 0).toFixed(2)}%</span></td>
-                                    <td>R$ ${(data.invest_agua[i] || 0).toLocaleString()}</td>
-                                    <td>R$ ${(data.invest_esgoto[i] || 0).toLocaleString()}</td>
-                                    <td><strong>R$ ${(data.invest_total[i] || 0).toLocaleString()}</strong></td>`;
-                    tbody.appendChild(tr);
-                });
-                
-                // Verifica se Chart.js está disponível
-                if (typeof Chart === 'undefined') {
-                    console.error('Chart.js não está carregado!');
-                    showAlert("messageBox","error","Erro: Chart.js não está carregado.");
-                    btn.innerHTML = originalText;
-                    btn.disabled = false;
-                    return;
-                }
-                
-                // Verifica se os dados existem
-                if (!data.proj_agua_cobertura || !data.proj_esgoto_cobertura) {
-                    showAlert("messageBox","error","Dados de simulação incompletos.");
-                    btn.innerHTML = originalText;
-                    btn.disabled = false;
-                    return;
-                }
-                
-                // Gráfico de indicadores
-                const canvas1 = document.getElementById("simulationChart");
-                if (!canvas1) {
-                    console.error('Canvas simulationChart não encontrado!');
-                    showAlert("messageBox","error","Erro: Elemento do gráfico não encontrado.");
-                    btn.innerHTML = originalText;
-                    btn.disabled = false;
-                    return;
-                }
-                
-                // Mostra loading
-                const loading1 = document.getElementById("simulationChartLoading");
-                if (loading1) loading1.style.display = 'flex';
-                
-                if (simulationChart) simulationChart.destroy();
-                const ctx = canvas1.getContext("2d");
-                
-                // Esconde loading e mostra canvas
-                if (loading1) loading1.style.display = 'none';
-                canvas1.style.display = 'block';
-                
-                simulationChart = new Chart(ctx, {
-                    type:"line",
-                    data:{
-                        labels:data.anos,
-                        datasets:[
-                            {
-                                label:"Água (%)", 
-                                data:data.proj_agua_cobertura, 
-                                borderColor:"#3b82f6", 
-                                backgroundColor:"rgba(59, 130, 246, 0.1)",
-                                fill:true,
-                                tension:0.1,
-                                pointRadius:5
-                            },
-                            {
-                                label:"Esgoto (%)", 
-                                data:data.proj_esgoto_cobertura, 
-                                borderColor:"#10b981", 
-                                backgroundColor:"rgba(16, 185, 129, 0.1)",
-                                fill:true,
-                                tension:0.1,
-                                pointRadius:5
-                            },
-                            {
-                                label:"Perdas (%)", 
-                                data:data.perdas_previstas, 
-                                borderColor:"#ef4444", 
-                                backgroundColor:"rgba(239, 68, 68, 0.1)",
-                                fill:true,
-                                tension:0.1,
-                                pointRadius:5
-                            }
-                        ]
-                    },
-                    options:{
-                        responsive:true, 
-                        maintainAspectRatio:false,
-                        plugins: {
-                            title: { display: true, text: "Projeção de Indicadores", font: { size: 16, weight: 'bold' } }
-                        }
-                    }
-                });
-                
-                // Gráfico de investimentos
-                const canvas2 = document.getElementById("investmentChart");
-                if (!canvas2) {
-                    console.error('Canvas investmentChart não encontrado!');
-                    showAlert("messageBox","error","Erro: Elemento do gráfico de investimentos não encontrado.");
-                    btn.innerHTML = originalText;
-                    btn.disabled = false;
-                    return;
-                }
-                
-                // Mostra loading
-                const loading2 = document.getElementById("investmentChartLoading");
-                if (loading2) loading2.style.display = 'flex';
-                
-                if (investmentChart) investmentChart.destroy();
-                const ctx2 = canvas2.getContext("2d");
-                
-                // Esconde loading e mostra canvas
-                if (loading2) loading2.style.display = 'none';
-                canvas2.style.display = 'block';
-                
-                investmentChart = new Chart(ctx2, {
-                    type:"bar",
-                    data:{
-                        labels:data.anos,
-                        datasets:[
-                            {label:"Invest. Água (R$)", data:data.invest_agua, backgroundColor:"#3b82f6"},
-                            {label:"Invest. Esgoto (R$)", data:data.invest_esgoto, backgroundColor:"#10b981"}
-                        ]
-                    },
-                    options:{
-                        responsive:true, 
-                        maintainAspectRatio:false,
-                        plugins: {
-                            title: { display: true, text: "Investimentos por Ano", font: { size: 16, weight: 'bold' } }
-                        },
-                        scales: {
-                            y: { beginAtZero: true, ticks: { callback: value => 'R$ ' + value.toLocaleString() } }
-                        }
-                    }
-                });
-                
-                if (data.modelos_info && data.modelos_info.resultados_treinamento) {
-                    const rt = data.modelos_info.resultados_treinamento;
-                    const skip = new Set(['tempo_treinamento', 'paralelizado']);
-                    const indicadores = Object.keys(rt).filter(k => !skip.has(k));
-                    if (indicadores.length > 0) {
-                        document.getElementById("modelInfo").style.display = "block";
-                        const r2Div = document.getElementById("r2Scores");
-                        r2Div.innerHTML = "";
-                        indicadores.forEach(indicador => {
-                            const r2 = rt[indicador].melhor_r2 ?? 0;
-                            const modeloUsado = rt[indicador].modelo_selecionado || 'linear';
-                            const col = document.createElement("div");
-                            col.className = "col-md-4 mb-3";
-                            const cardClass = r2 > 0.7 ? 'success' : r2 > 0.5 ? 'warning' : 'danger';
-                            col.innerHTML = `<div class="info-card">
-                                <h6><i class="fas fa-chart-line"></i> ${indicador.replace('_pct', ' (%)')}</h6>
-                                <div class="metric-value text-${cardClass === 'success' ? 'success' : cardClass === 'warning' ? 'warning' : 'danger'}">${r2.toFixed(3)}</div>
-                                <div class="metric-label">${r2 > 0.7 ? 'Bom ajuste' : r2 > 0.5 ? 'Moderado' : 'Baixo ajuste'} — ${modeloUsado}</div>
-                            </div>`;
-                            r2Div.appendChild(col);
-                        });
-                    }
-                }
-                
-                showAlert("messageBox","success","<i class='fas fa-check-circle'></i> Simulação com regressão múltipla concluída com sucesso!");
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            } catch(e) {
-                showAlert("messageBox","error", e.message);
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            }
-        }
-        
-        async function loadImpactAnalysis() {
-            try {
-                const data = await apiFetch(apiUrl("/api/analise_impacto"));
-                
-                let impactText = "<h5 class='mb-4'><i class='fas fa-chart-bar'></i> Análise de Impacto dos Investimentos</h5>";
-                impactText += "<div class='row'>";
-                
-                Object.entries(data.impacto_investimentos).forEach(([indicador, info]) => {
-                    const nome = indicador.replace('_pct', ' (%)');
-                    impactText += `<div class="col-md-4 mb-3">
-                        <div class="info-card">
-                            <h6><i class="fas fa-tint"></i> ${nome}</h6>
-                            <p class="mb-2"><strong><i class="fas fa-dollar-sign"></i> Por R$ 1M em água:</strong> <span class="badge bg-primary">${info.impacto_agua_por_milhao.toFixed(4)}%</span></p>
-                            <p class="mb-0"><strong><i class="fas fa-dollar-sign"></i> Por R$ 1M em esgoto:</strong> <span class="badge bg-success">${info.impacto_esgoto_por_milhao.toFixed(4)}%</span></p>
-                        </div>
-                    </div>`;
-                });
-                
-                impactText += "</div>";
-                showAlert("messageBox","success", impactText);
-                
-            } catch(e) {
-                showAlert("messageBox","error", e.message);
-            }
-        }
-
-        // ==================== FUNÇÕES DE GESTÃO DE INVESTIMENTOS ====================
-        
         async function inserirInvestimento(event) {
             if (!requireAuth("investimentosMsg")) return;
-            const ano = parseInt(document.getElementById("investAno").value);
-            const investAgua = parseFloat(document.getElementById("investAgua").value);
-            const investEsgoto = parseFloat(document.getElementById("investEsgoto").value);
-
-            if (!ano || investAgua < 0 || investEsgoto < 0) {
-                showAlert("investimentosMsg", "error", "Preencha todos os campos corretamente.");
-                return;
-            }
-            
+            const ano = document.getElementById("investAno").value;
+            const agua = document.getElementById("investAgua").value;
+            const esgoto = document.getElementById("investEsgoto").value;
             try {
-                const data = await apiFetch(apiUrl("/api/investimentos"), {
+                await apiFetch(apiUrl("/api/investimentos"), {
                     method: "POST",
-                    body: JSON.stringify({
-                        ano: ano,
-                        invest_agua: investAgua,
-                        invest_esgoto: investEsgoto
-                    })
+                    body: JSON.stringify({ ano: parseInt(ano), invest_agua: parseFloat(agua), invest_esgoto: parseFloat(esgoto) })
                 });
-                
-                showAlert("investimentosMsg", "success", data.message || "Investimento salvo com sucesso!");
-                
-                // Limpa formulário
-                document.getElementById("investAno").value = "";
-                document.getElementById("investAgua").value = "";
-                document.getElementById("investEsgoto").value = "";
-                
-                // Recarrega lista
+                showAlert("investimentosMsg", "success", `Investimento de ${ano} salvo.`);
                 carregarInvestimentos();
-                
-                // Recarrega previsões se estiverem visíveis
-                loadHistoricalData();
-                
             } catch(e) {
-                showAlert("investimentosMsg", "error", e.message || "Erro ao salvar investimento.");
+                showAlert("investimentosMsg", "error", `Erro: ${e.message}`);
             }
         }
-        
+
         async function carregarInvestimentos() {
             try {
                 const data = await apiFetch(apiUrl("/api/investimentos"));
                 const tbody = document.querySelector("#investimentosTable tbody");
                 tbody.innerHTML = "";
-                
-                if (!data.investimentos || data.investimentos.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted">Nenhum investimento cadastrado.</td></tr>`;
-                    return;
-                }
-                
-                data.investimentos.forEach(inv => {
+                (data.investimentos || []).forEach(inv => {
+                    const total = (inv.invest_agua || 0) + (inv.invest_esgoto || 0);
                     const tr = document.createElement("tr");
-                    const fonte = inv.fonte === 'manual' ? '<span class="badge bg-primary">Manual</span>' : 
-                                  inv.fonte === 'csv' ? '<span class="badge bg-success">CSV</span>' : 
-                                  '<span class="badge bg-secondary">Sistema</span>';
-                    
-                    tr.innerHTML = `
-                        <td><strong>${inv.ano}</strong></td>
-                        <td>R$ ${inv.invest_agua.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
-                        <td>R$ ${inv.invest_esgoto.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
-                        <td><strong>R$ ${inv.invest_total.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</strong></td>
-                        <td>${fonte}</td>
-                        <td>
-                            <button class="btn btn-sm btn-danger" onclick="deletarInvestimento(${inv.ano})">
-                                <i class="fas fa-trash"></i> Deletar
-                            </button>
-                        </td>
-                    `;
+                    tr.innerHTML = `<td><strong>${inv.ano}</strong></td>
+                        <td>R$ ${(inv.invest_agua||0).toLocaleString('pt-BR')}</td>
+                        <td>R$ ${(inv.invest_esgoto||0).toLocaleString('pt-BR')}</td>
+                        <td><strong>R$ ${total.toLocaleString('pt-BR')}</strong></td>
+                        <td><span class="badge bg-info">${inv.fonte || 'manual'}</span></td>
+                        <td><button class="btn btn-sm btn-danger" onclick="deletarInvestimento(${inv.ano})">
+                            <i class="fas fa-trash"></i>
+                        </button></td>`;
                     tbody.appendChild(tr);
                 });
-                
             } catch(e) {
-                showAlert("investimentosMsg", "error", e.message || "Erro ao carregar investimentos.");
+                showAlert("investimentosMsg", "error", `Erro ao carregar: ${e.message}`);
             }
         }
-        
+
         async function deletarInvestimento(ano) {
             if (!requireAuth("investimentosMsg")) return;
-            if (!confirm(`Deseja realmente deletar os investimentos de ${ano}?`)) return;
-            
+            if (!confirm(`Excluir investimento de ${ano}?`)) return;
             try {
-                const data = await apiFetch(apiUrl(`/api/investimentos/${ano}`), {
-                    method: "DELETE"
-                });
-                
-                showAlert("investimentosMsg", "success", data.message || "Investimento deletado com sucesso!");
+                await apiFetch(apiUrl(`/api/investimentos/${ano}`), { method: "DELETE" });
+                showAlert("investimentosMsg", "success", `Investimento de ${ano} excluído.`);
                 carregarInvestimentos();
-                loadHistoricalData();
-                
             } catch(e) {
-                showAlert("investimentosMsg", "error", e.message || "Erro ao deletar investimento.");
+                showAlert("investimentosMsg", "error", `Erro: ${e.message}`);
             }
         }
-        
-        async function importarInvestimentosCSV(event) {
-            if (!requireAuth("investimentosMsg")) return;
-            const fileInput = document.getElementById("csvFile");
-            const file = fileInput.files[0];
 
-            if (!file) {
-                showAlert("investimentosMsg", "error", "Selecione um arquivo CSV.");
-                return;
-            }
-            
-            const formData = new FormData();
-            formData.append('file', file);
-            
-            try {
-                const btn = event.target.querySelector('button[type="submit"]');
-                const originalText = btn.innerHTML;
-                btn.disabled = true;
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Importando...';
-                
-                const response = await fetch(apiUrl("/api/investimentos/importar_csv"), {
-                    method: "POST",
-                    headers: {
-                        "Authorization": token ? "Bearer " + token : ""
-                    },
-                    body: formData
-                });
-                
-                if (!response.ok) {
-                    const error = await response.json();
-                    throw new Error(error.message || "Erro ao importar CSV");
-                }
-                
-                const data = await response.json();
-                
-                let msg = `Importação concluída! Inseridos: ${data.inseridos}, Atualizados: ${data.atualizados}`;
-                if (data.erros && data.erros.length > 0) {
-                    msg += `<br>Erros: ${data.erros.length}`;
-                }
-                
-                showAlert("investimentosMsg", "success", msg);
-                fileInput.value = "";
-                carregarInvestimentos();
-                loadHistoricalData();
-                
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-                
-            } catch(e) {
-                showAlert("investimentosMsg", "error", e.message || "Erro ao importar CSV.");
-                const btn = event.target.querySelector('button[type="submit"]');
-                btn.disabled = false;
-            }
-        }
-        
-        function downloadTemplateCSV() {
-            const csv = "ano,invest_agua,invest_esgoto,periodo\n2025,1500000,1200000,12M\n2026,1600000,1300000,12M\n2027,1700000,1400000,12M";
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement("a");
-            const url = URL.createObjectURL(blob);
-            link.setAttribute("href", url);
-            link.setAttribute("download", "template_investimentos.csv");
-            link.style.visibility = 'hidden';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }
-        
         async function calcularInvestimentosHistoricos() {
             if (!requireAuth("investimentosMsg")) return;
-            if (!confirm("Deseja calcular e inserir investimentos históricos (2019-2024) baseados na evolução dos indicadores?\n\nIsso irá melhorar a base de treinamento do modelo.")) {
-                return;
-            }
-            
             try {
-                const btn = event?.target || document.querySelector('button[onclick*="calcularInvestimentosHistoricos"]');
-                const originalText = btn.innerHTML;
-                btn.disabled = true;
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Calculando...';
-                
-                const data = await apiFetch(apiUrl("/api/investimentos/calcular_historicos"), {
-                    method: "POST"
-                });
-                
-                let msg = `<strong>✅ ${data.message}</strong><br>`;
-                if (data.investimentos && data.investimentos.length > 0) {
-                    msg += `<br><strong>Investimentos processados:</strong><br>`;
-                    msg += `<table class="table table-sm mt-2"><thead><tr><th>Ano</th><th>Água (R$)</th><th>Esgoto (R$)</th><th>Total (R$)</th><th>Ação</th></tr></thead><tbody>`;
-                    data.investimentos.forEach(inv => {
-                        const acao = inv.acao === 'inserido' ? '<span class="badge bg-success">Inserido</span>' : 
-                                     '<span class="badge bg-warning">Atualizado</span>';
-                        msg += `<tr>
-                            <td>${inv.ano}</td>
-                            <td>R$ ${inv.invest_agua.toLocaleString('pt-BR')}</td>
-                            <td>R$ ${inv.invest_esgoto.toLocaleString('pt-BR')}</td>
-                            <td><strong>R$ ${inv.invest_total.toLocaleString('pt-BR')}</strong></td>
-                            <td>${acao}</td>
-                        </tr>`;
-                    });
-                    msg += `</tbody></table>`;
-                }
-                
-                showAlert("investimentosMsg", "success", msg);
+                const data = await apiFetch(apiUrl("/api/investimentos/calcular_historicos"), { method: "POST" });
+                showAlert("investimentosMsg", "success", `Investimentos históricos calculados: ${data.inseridos || 0} inseridos.`);
                 carregarInvestimentos();
-                loadHistoricalData();
-                
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-                
             } catch(e) {
-                showAlert("investimentosMsg", "error", e.message || "Erro ao calcular investimentos históricos.");
-                const btn = event?.target || document.querySelector('button[onclick*="calcularInvestimentosHistoricos"]');
-                if (btn) {
-                    btn.disabled = false;
-                }
+                showAlert("investimentosMsg", "error", `Erro: ${e.message}`);
             }
         }
-        
-        // ==================== FIM FUNÇÕES DE GESTÃO DE INVESTIMENTOS ====================
-        
-        // Aguarda o DOM estar completamente carregado
-        document.addEventListener("DOMContentLoaded", function() {
-            console.log('DOM carregado. Verificando Chart.js...');
-            
-            // Verifica se Chart.js está carregado
-            if (typeof Chart === 'undefined') {
-                console.error('Chart.js não está disponível!');
-                showAlert("authMsg","error","Erro: Chart.js não carregou. Recarregue a página.");
+
+        async function importarInvestimentosCSV(event) {
+            if (!requireAuth("investimentosMsg")) return;
+            const file = document.getElementById("csvFile").files[0];
+            if (!file) return;
+            const text = await file.text();
+            try {
+                const data = await apiFetch(apiUrl("/api/investimentos/importar_csv"), {
+                    method: "POST",
+                    body: JSON.stringify({ csv_content: text })
+                });
+                showAlert("investimentosMsg", "success", `CSV importado: ${data.inseridos || 0} registros.`);
+                carregarInvestimentos();
+            } catch(e) {
+                showAlert("investimentosMsg", "error", `Erro ao importar CSV: ${e.message}`);
+            }
+        }
+
+        function downloadTemplateCSV() {
+            const csv = "ano,invest_agua,invest_esgoto,periodo\n2025,2000000,1500000,12M\n2026,2500000,2000000,12M\n";
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'template_investimentos.csv';
+            a.click();
+        }
+
+        async function generateSimulatedTelemetry(event) {
+            if (!requireAuth("telemetryMsg")) return;
+            const qty = document.getElementById("telemetryQty").value;
+            const period = document.getElementById("telemetryPeriod").value;
+            const interval = document.getElementById("telemetryInterval").value;
+            const anomalies = document.getElementById("telemetryAnomalies").value === "true";
+            try {
+                const data = await apiFetch(apiUrl("/api/gerar_telemetria_simulada"), {
+                    method: "POST",
+                    body: JSON.stringify({ quantidade: parseInt(qty), periodo_dias: parseInt(period), intervalo_minutos: parseInt(interval), incluir_anomalias: anomalies })
+                });
+                showAlert("telemetryMsg", "success", `${data.inseridos || data.gerados || qty} registros de telemetria gerados.`);
+            } catch(e) {
+                showAlert("telemetryMsg", "error", `Erro: ${e.message}`);
+            }
+        }
+
+        async function generateSimulatedTelemetryPreview(event) {
+            if (!requireAuth("telemetryMsg")) return;
+            const qty = Math.min(parseInt(document.getElementById("telemetryQty").value), 10);
+            const period = document.getElementById("telemetryPeriod").value;
+            const interval = document.getElementById("telemetryInterval").value;
+            const anomalies = document.getElementById("telemetryAnomalies").value === "true";
+            try {
+                const data = await apiFetch(apiUrl("/api/gerar_telemetria_simulada"), {
+                    method: "POST",
+                    body: JSON.stringify({ quantidade: qty, periodo_dias: parseInt(period), intervalo_minutos: parseInt(interval), incluir_anomalias: anomalies, preview: true, inserir_banco: false })
+                });
+                const registros = data.registros || [];
+                showAlert("telemetryMsg", "success", `Pré-visualização: ${registros.length} registros gerados (não inseridos). Verifique o console.`);
+                console.table(registros);
+            } catch(e) {
+                showAlert("telemetryMsg", "error", `Erro: ${e.message}`);
+            }
+        }
+
+        async function importTelemetryData(event) {
+            if (!requireAuth("telemetryMsg")) return;
+            showAlert("telemetryMsg", "success", "Funcionalidade de importação manual disponível via CSV no endpoint /api/telemetria/importar.");
+        }
+
+        async function generateMonthlyReport(event) {
+            if (!requireAuth("telemetryMsg")) return;
+            try {
+                const data = await apiFetch(apiUrl("/api/relatorios/mensal"), { method: "POST" });
+                showAlert("telemetryMsg", "success", `Relatório gerado: ${data.arquivo || 'relatorio_mensal.pdf'}`);
+            } catch(e) {
+                showAlert("telemetryMsg", "error", `Erro: ${e.message}`);
+            }
+        }
+
+        async function simulateInvestment(event) {
+            const anoInicio = parseInt(document.getElementById("anoInicio").value);
+            const anoFim = parseInt(document.getElementById("anoFim").value);
+            const crescPop = parseFloat(document.getElementById("crescimentoPop").value);
+            let investimentos = {};
+            const jsonText = document.getElementById("investimentosJson").value.trim();
+            if (jsonText) {
+                try { investimentos = JSON.parse(jsonText); }
+                catch(e) { showAlert("messageBox","error","JSON de investimentos inválido."); return; }
+            }
+            try {
+                const data = await apiFetch(apiUrl("/api/simulacao_investimento"), {
+                    method: "POST",
+                    body: JSON.stringify({ ano_inicio: anoInicio, ano_fim: anoFim, crescimento_populacional: crescPop/100, investimentos: investimentos })
+                });
+                const rows = data.resultados || [];
+                const tbody = document.querySelector("#simulationTable tbody");
+                tbody.innerHTML = "";
+                rows.forEach(r => {
+                    const total = (r.invest_agua||0)+(r.invest_esgoto||0);
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `<td><strong>${r.ano}</strong></td>
+                        <td>${(r.populacao||0).toLocaleString()}</td>
+                        <td><span class="badge bg-primary">${(r.agua_cobertura||0).toFixed(2)}%</span></td>
+                        <td><span class="badge bg-success">${(r.esgoto_cobertura||0).toFixed(2)}%</span></td>
+                        <td>${(r.perdas||0).toFixed(2)}%</td>
+                        <td>R$ ${(r.invest_agua||0).toLocaleString('pt-BR')}</td>
+                        <td>R$ ${(r.invest_esgoto||0).toLocaleString('pt-BR')}</td>
+                        <td><strong>R$ ${total.toLocaleString('pt-BR')}</strong></td>`;
+                    tbody.appendChild(tr);
+                });
+
+                // Gráficos
+                const anos = rows.map(r => r.ano);
+                const agua = rows.map(r => r.agua_cobertura||0);
+                const esgoto = rows.map(r => r.esgoto_cobertura||0);
+                const invTotal = rows.map(r => (r.invest_agua||0)+(r.invest_esgoto||0));
+
+                const simCanvas = document.getElementById("simulationChart");
+                const invCanvas = document.getElementById("investmentChart");
+                simCanvas.style.display = 'block';
+                invCanvas.style.display = 'block';
+
+                if (simulationChart) { simulationChart.destroy(); simulationChart = null; }
+                if (investmentChart) { investmentChart.destroy(); investmentChart = null; }
+
+                const chartDefaults = {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#8ca0b8', font: { size: 11 } } },
+                        tooltip: { backgroundColor: '#0d1f35', borderColor: '#1e3a5f', borderWidth: 1, titleColor: '#e8edf4', bodyColor: '#8ca0b8' }
+                    },
+                    scales: {
+                        y: { grid: { color: 'rgba(30, 58, 95, 0.6)' }, ticks: { color: '#5a7a9a' } },
+                        x: { grid: { color: 'rgba(30, 58, 95, 0.6)' }, ticks: { color: '#5a7a9a' } }
+                    }
+                };
+
+                simulationChart = new Chart(simCanvas.getContext("2d"), {
+                    type: "line",
+                    data: {
+                        labels: anos,
+                        datasets: [
+                            { label: "Água (%)", data: agua, borderColor: "#42A5F5", fill: false, tension: 0.4, borderWidth: 2 },
+                            { label: "Esgoto (%)", data: esgoto, borderColor: "#26C6DA", fill: false, tension: 0.4, borderWidth: 2 }
+                        ]
+                    },
+                    options: { ...chartDefaults, plugins: { ...chartDefaults.plugins, title: { display:true, text:'Cobertura Projetada (%)', color:'#e8edf4', font:{size:12,weight:'600'} } } }
+                });
+
+                investmentChart = new Chart(invCanvas.getContext("2d"), {
+                    type: "bar",
+                    data: {
+                        labels: anos,
+                        datasets: [
+                            { label: "Invest. Total (R$)", data: invTotal, backgroundColor: "rgba(21,101,192,0.6)", borderColor: "#42A5F5", borderWidth: 1 }
+                        ]
+                    },
+                    options: { ...chartDefaults, plugins: { ...chartDefaults.plugins, title: { display:true, text:'Investimento Total por Ano (R$)', color:'#e8edf4', font:{size:12,weight:'600'} } } }
+                });
+
+                if (data.r2_scores) {
+                    document.getElementById("modelInfo").style.display = "block";
+                    const r2Container = document.getElementById("r2Scores");
+                    r2Container.innerHTML = "";
+                    Object.entries(data.r2_scores).forEach(([modelo, scores]) => {
+                        const col = document.createElement("div");
+                        col.className = "col-md-3";
+                        col.innerHTML = `<div class="metric-card primary">
+                            <div class="metric-label">${modelo}</div>
+                            <div class="metric-value">${(scores.agua||0).toFixed(3)}</div>
+                            <div class="metric-label">R² Água</div>
+                        </div>`;
+                        r2Container.appendChild(col);
+                    });
+                }
+
+                showAlert("messageBox","success",`Simulação concluída — ${rows.length} anos projetados.`);
+            } catch(e) {
+                showAlert("messageBox","error",`Erro na simulação: ${e.message}`);
+            }
+        }
+
+        async function loadImpactAnalysis() {
+            try {
+                const data = await apiFetch(apiUrl("/api/analise_impacto"));
+                showAlert("messageBox","success","Análise de impacto carregada. Verifique o console.");
+                console.log("Impacto:", data);
+            } catch(e) {
+                showAlert("messageBox","error",`Erro: ${e.message}`);
+            }
+        }
+
+        async function treinarClusters() {
+            const k = parseInt(document.getElementById("pcaK").value);
+            const n = parseInt(document.getElementById("pcaNUnidades").value);
+            document.getElementById("pcaMsg").innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Treinando K-Means com k=${k} e ${n} unidades...</div>`;
+            try {
+                const data = await apiFetch(apiUrl("/api/clusterizacao/treinar"), {
+                    method: "POST",
+                    body: JSON.stringify({ n_clusters: k, n_unidades: n })
+                });
+                document.getElementById("pcaMsg").innerHTML = `<div class="alert alert-success"><i class='fas fa-check'></i> Treinamento concluído. Silhouette Score: <strong>${(data.silhouette_score||0).toFixed(4)}</strong></div>`;
+
+                if (data.pca_points && data.pca_points.length > 0) {
+                    const canvas = document.getElementById("pcaChart");
+                    const ctx = canvas.getContext("2d");
+
+                    const cores = ["#42A5F5","#26C6DA","#66BB6A","#FFA726","#AB47BC","#EC407A","#78909C","#8D6E63"];
+                    const clustersMap = {};
+                    data.pca_points.forEach(p => {
+                        if (!clustersMap[p.cluster]) clustersMap[p.cluster] = [];
+                        clustersMap[p.cluster].push({ x: p.x, y: p.y });
+                    });
+
+                    const datasets = Object.entries(clustersMap).map(([cl, pts], i) => ({
+                        label: `Cluster ${cl}`,
+                        data: pts,
+                        backgroundColor: (cores[i]||"#ccc") + "99",
+                        borderColor: cores[i]||"#ccc",
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }));
+
+                    if (window._pcaChart) window._pcaChart.destroy();
+                    window._pcaChart = new Chart(ctx, {
+                        type: "scatter",
+                        data: { datasets },
+                        options: {
+                            responsive: true, maintainAspectRatio: false,
+                            plugins: {
+                                legend: { labels: { color: '#8ca0b8', font: { size: 11 } } },
+                                title: { display: true, text: `PCA 2D — K-Means k=${k} — Silhouette: ${(data.silhouette_score||0).toFixed(4)}`, color: '#e8edf4', font: { size: 12, weight: '600' } },
+                                tooltip: { backgroundColor: '#0d1f35', borderColor: '#1e3a5f', borderWidth: 1, titleColor: '#e8edf4', bodyColor: '#8ca0b8' }
+                            },
+                            scales: {
+                                x: { grid: { color: 'rgba(30,58,95,0.6)' }, ticks: { color: '#5a7a9a' }, title: { display: true, text: 'PC1', color: '#5a7a9a' } },
+                                y: { grid: { color: 'rgba(30,58,95,0.6)' }, ticks: { color: '#5a7a9a' }, title: { display: true, text: 'PC2', color: '#5a7a9a' } }
+                            }
+                        }
+                    });
+                }
+
+                if (data.perfis) {
+                    document.getElementById("pcaInfo").innerHTML = `<div class="sub-card"><div class="sub-card-title"><i class="fas fa-info-circle"></i> Perfis dos Clusters</div>
+                        <pre style="color:var(--text-muted);font-size:0.78rem;font-family:'JetBrains Mono',monospace;">${JSON.stringify(data.perfis, null, 2)}</pre></div>`;
+                }
+            } catch(e) {
+                document.getElementById("pcaMsg").innerHTML = `<div class="alert alert-danger"><i class='fas fa-times'></i> Erro: ${e.message}</div>`;
+            }
+        }
+
+        async function detectarAnomalias() {
+            if (!requireAuth("anomMsg")) return;
+            const contaminacao = parseFloat(document.getElementById("anomContaminacao").value);
+            const qtd = parseInt(document.getElementById("anomQtd").value);
+            document.getElementById("anomMsg").innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Processando Isolation Forest...</div>`;
+            try {
+                const data = await apiFetch(apiUrl("/api/anomalias/detectar"), {
+                    method: "POST",
+                    body: JSON.stringify({ contamination: contaminacao, n_registros: qtd, usar_telemetria_db: true })
+                });
+                const anomalias = data.anomalias || [];
+                const total = data.total || 0;
+                const nAnom = anomalias.filter(a => a.anomalia).length;
+                document.getElementById("anomMsg").innerHTML = `<div class="alert alert-success">
+                    <i class='fas fa-check'></i> Análise concluída: <strong>${total}</strong> registros analisados ·
+                    <strong style="color:#ef9a9a;">${nAnom}</strong> anomalias detectadas (${((nAnom/total)*100||0).toFixed(1)}%)
+                </div>`;
+
+                const table = document.getElementById("anomTable");
+                const tbody = document.getElementById("anomTableBody");
+                tbody.innerHTML = "";
+
+                if (anomalias.length > 0) {
+                    table.style.display = "";
+                    anomalias.forEach((a, i) => {
+                        const tr = document.createElement("tr");
+                        if (a.anomalia) tr.style.backgroundColor = "rgba(198,40,40,0.08)";
+                        tr.innerHTML = `<td>${i+1}</td>
+                            <td style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;">${a.timestamp||'-'}</td>
+                            <td>${(a.pressao||0).toFixed(3)}</td>
+                            <td>${(a.bateria||0).toFixed(1)}</td>
+                            <td>${(a.rssi||0).toFixed(1)}</td>
+                            <td>${a.anomalia ? '<span class="badge bg-danger">⚠ Anomalia</span>' : '<span class="badge bg-success">Normal</span>'}</td>
+                            <td style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;">${(a.score||0).toFixed(4)}</td>`;
+                        tbody.appendChild(tr);
+                    });
+                } else {
+                    document.getElementById("anomResultado").innerHTML = `<div class="alert alert-info"><i class="fas fa-info-circle"></i> Nenhuma anomalia encontrada nos registros analisados.</div>`;
+                }
+            } catch(e) {
+                document.getElementById("anomMsg").innerHTML = `<div class="alert alert-danger"><i class='fas fa-times'></i> Erro: ${e.message}</div>`;
+            }
+        }
+
+        async function carregarHistoricoAnomalias() {
+            if (!requireAuth("anomMsg")) return;
+            try {
+                const data = await apiFetch(apiUrl("/api/anomalias/eventos"));
+                const eventos = data.eventos || [];
+                if (eventos.length === 0) {
+                    document.getElementById("anomMsg").innerHTML = `<div class="alert alert-info"><i class="fas fa-info-circle"></i> Nenhum evento de anomalia registrado.</div>`;
+                    return;
+                }
+                document.getElementById("anomMsg").innerHTML = `<div class="alert alert-success"><i class='fas fa-check'></i> ${eventos.length} eventos no histórico. Verifique o console.</div>`;
+                console.table(eventos);
+            } catch(e) {
+                document.getElementById("anomMsg").innerHTML = `<div class="alert alert-danger"><i class='fas fa-times'></i> Erro: ${e.message}</div>`;
+            }
+        }
+
+        // ══════════════════════════ OCR HIDRÔMETRO ══════════════════════════
+
+        async function checkTesseractStatus() {
+            try {
+                const data = await fetch(apiUrl("/api/visao/status")).then(r => r.json());
+                const el = document.getElementById("tesseractStatus");
+                if (data.tesseract_disponivel) {
+                    el.innerHTML = `<div class="alert alert-success" style="font-size:0.85rem;"><i class="fas fa-check-circle"></i> Tesseract OCR disponível · Pipeline v${data.pipeline_version}</div>`;
+                } else {
+                    el.innerHTML = `<div class="alert alert-warning" style="font-size:0.85rem;"><i class="fas fa-exclamation-triangle"></i> Tesseract não encontrado — instale em <code>C:\\Program Files\\Tesseract-OCR\\tesseract.exe</code>. OCR indisponível.</div>`;
+                }
+            } catch(e) {}
+        }
+
+        document.getElementById("hidrometroFile").addEventListener("change", function() {
+            const file = this.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                document.getElementById("hidrometroPreview").innerHTML =
+                    `<img src="${e.target.result}" style="max-height:120px;border-radius:6px;border:1px solid var(--border-color);" alt="preview">`;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        async function lerHidrometro() {
+            const file = document.getElementById("hidrometroFile").files[0];
+            if (!file) {
+                showAlert("hidrometroMsg", "error", "Selecione uma imagem do hidrômetro.");
                 return;
             }
-            
-            console.log('Chart.js carregado com sucesso!');
-            
-            // Aguarda um pouco para garantir que todos os elementos estão prontos
-            setTimeout(() => {
-                console.log('Carregando dados históricos...');
-                loadHistoricalData();
-                carregarInvestimentos();
-            }, 500);
-        });
-        
-        // Verifica se Chart.js está carregado após um tempo
-        window.addEventListener('load', function() {
-            if (typeof Chart === 'undefined') {
-                console.error('Chart.js ainda não está disponível após carregar a página!');
-                showAlert("authMsg","error","Erro: Chart.js não carregou. Verifique sua conexão com a internet.");
-            } else {
-                console.log('Chart.js verificado e disponível!');
+            document.getElementById("hidrometroMsg").innerHTML =
+                `<div class="alert alert-info"><span class="spinner"></span> Processando OCR...</div>`;
+            document.getElementById("hidrometroResultado").style.display = "none";
+
+            try {
+                const formData = new FormData();
+                formData.append("imagem", file);
+                const sensorId = document.getElementById("hidrometroSensorId").value.trim();
+                const unidadeId = document.getElementById("hidrometroUnidadeId").value.trim();
+                const gt = document.getElementById("hidrometroGroundTruth").value.trim();
+                if (sensorId) formData.append("sensor_id", sensorId);
+                if (unidadeId) formData.append("unidade_id", unidadeId);
+                if (gt) formData.append("ground_truth", gt);
+
+                const headers = {};
+                if (token) headers["Authorization"] = "Bearer " + token;
+
+                const resp = await fetch(apiUrl("/api/visao/ler_hidrometro"), {
+                    method: "POST", headers, body: formData
+                });
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                    showAlert("hidrometroMsg", "error", data.error || `Erro ${resp.status}`);
+                    return;
+                }
+
+                // Preenche resultado
+                document.getElementById("ocrValor").textContent =
+                    data.valor_lido !== null && data.valor_lido !== undefined ? data.valor_lido : "—";
+                const conf = data.confianca_ocr;
+                document.getElementById("ocrConfianca").textContent =
+                    conf !== null && conf !== undefined ? (conf * 100).toFixed(1) : "—";
+                const valida = data.leitura_valida;
+                document.getElementById("ocrValida").innerHTML = valida
+                    ? `<span class="badge bg-success">✓ Válida</span>`
+                    : `<span class="badge bg-danger">✗ Inválida</span>`;
+                document.getElementById("ocrTextoBruto").textContent = data.texto_bruto || "—";
+
+                // Avaliação ground truth
+                const avalDiv = document.getElementById("ocrAvaliacao");
+                if (data.avaliacao) {
+                    const av = data.avaliacao;
+                    document.getElementById("ocrAvaliacaoConteudo").innerHTML = `
+                        <div class="row g-2" style="font-size:0.85rem;">
+                            <div class="col-auto"><span class="badge bg-secondary">Acurácia: ${((av.accuracy||0)*100).toFixed(1)}%</span></div>
+                            <div class="col-auto"><span class="badge bg-secondary">Precisão: ${((av.precision||0)*100).toFixed(1)}%</span></div>
+                            <div class="col-auto"><span class="badge bg-secondary">Recall: ${((av.recall||0)*100).toFixed(1)}%</span></div>
+                            <div class="col-auto"><span class="badge bg-secondary">F1: ${((av.f1||0)*100).toFixed(1)}%</span></div>
+                        </div>`;
+                    avalDiv.style.display = "block";
+                } else {
+                    avalDiv.style.display = "none";
+                }
+
+                document.getElementById("hidrometroResultado").style.display = "block";
+                document.getElementById("hidrometroMsg").innerHTML =
+                    `<div class="alert alert-success"><i class="fas fa-check-circle"></i> OCR concluído.</div>`;
+
+            } catch(e) {
+                showAlert("hidrometroMsg", "error", `Erro: ${e.message}`);
             }
-        });
+        }
+
+        async function listarLeiturasOCR() {
+            try {
+                const headers = {};
+                if (token) headers["Authorization"] = "Bearer " + token;
+                const resp = await fetch(apiUrl("/api/visao/leituras?limit=20"), { headers });
+                const data = await resp.json();
+                const registros = data.registros || [];
+                const tbody = document.getElementById("hidrometroHistoricoBody");
+                tbody.innerHTML = "";
+                if (registros.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted">Nenhuma leitura registrada.</td></tr>`;
+                } else {
+                    registros.forEach(r => {
+                        const dt = r.timestamp ? new Date(r.timestamp * 1000).toLocaleString("pt-BR") : "—";
+                        const conf = r.confianca_ocr !== null ? (r.confianca_ocr * 100).toFixed(1) + "%" : "—";
+                        const valida = r.leitura_valida
+                            ? `<span class="badge bg-success">Válida</span>`
+                            : `<span class="badge bg-danger">Inválida</span>`;
+                        tbody.innerHTML += `<tr>
+                            <td>${dt}</td>
+                            <td>${r.sensor_id || "—"}</td>
+                            <td>${r.unidade_id || "—"}</td>
+                            <td><strong>${r.valor_lido !== null ? r.valor_lido : "—"}</strong></td>
+                            <td>${conf}</td>
+                            <td>${valida}</td>
+                            <td><code style="font-size:0.8rem;">${r.texto_bruto || "—"}</code></td>
+                        </tr>`;
+                    });
+                }
+                document.getElementById("hidrometroHistorico").style.display = "block";
+            } catch(e) {
+                showAlert("hidrometroMsg", "error", `Erro ao carregar histórico: ${e.message}`);
+            }
+        }
+
+        // Verifica status do Tesseract ao carregar a página
+        checkTesseractStatus();
+
     </script>
 </body>
 </html>

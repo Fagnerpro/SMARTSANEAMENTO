@@ -163,8 +163,9 @@ class SimuladorSaneamento:
         
         for _, row in df.iterrows():
             ano = int(row['ano'])
-            periodo = row.get('periodo', '12M')
-            inv = coll_inv.find_one({"ano": ano, "periodo": periodo})
+            # Busca apenas por ano — o campo 'periodo' nos dados reais é "12M{ano}"
+            # mas os investimentos cadastrados via API usam "12M". Não filtrar por periodo.
+            inv = coll_inv.find_one({"ano": ano})
             if inv:
                 investimentos_cadastrados[ano] = {
                     'invest_agua': float(inv.get('invest_agua', 0)),
