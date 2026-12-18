@@ -9,7 +9,11 @@ import pytest
 import mongomock
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "api")))
+# Credenciais só de teste, definidas antes de importar a API (não existe senha padrão).
+os.environ.setdefault("ADMIN_PASSWORD", "senha-de-teste-local")
+os.environ.setdefault("JWT_SECRET_KEY", "chave-jwt-de-teste-com-mais-de-32-bytes")
 import app as api_app
+SENHA_TESTE = os.environ["ADMIN_PASSWORD"]
 
 def seed_dados_operacionais(db):
     db["dados_operacionais"].delete_many({})
@@ -33,7 +37,7 @@ def client():
 
 @pytest.fixture(scope="session")
 def auth_headers(client):
-    r = client.post("/api/login", json={"username":"admin","password":"admin123"})
+    r = client.post("/api/login", json={"username":"admin","password":SENHA_TESTE})
     assert r.status_code == 200, f"Login falhou: {r.data}"
     token = r.get_json().get("access_token")
     assert token, "Token não retornado"
@@ -47,7 +51,7 @@ def test_health_ok(client):
     assert "uptime_sec" in data
 
 def test_login_ok(client):
-    r = client.post("/api/login", json={"username":"admin","password":"admin123"})
+    r = client.post("/api/login", json={"username":"admin","password":SENHA_TESTE})
     assert r.status_code == 200
     token = r.get_json().get("access_token")
     assert token
@@ -258,3 +262,14 @@ def test_previsao_pressao_com_dados_retorna_previsoes(client, auth_headers, monk
     assert len(j["previsoes"]) == 3
     assert j["metodo"] in ("lstm", "media_movel")
     assert all(p >= 0 for p in j["previsoes"])
+
+
+def test_login_rejeita_senha_padrao_antiga(client):
+    """admin123 não pode mais funcionar como senha padrão."""
+    r = client.post("/api/login", json={"username": "admin", "password": "admin123"})
+    assert r.status_code == 401
+
+
+def test_login_rejeita_senha_nao_texto(client):
+    r = client.post("/api/login", json={"username": "admin", "password": 123})
+    assert r.status_code == 401

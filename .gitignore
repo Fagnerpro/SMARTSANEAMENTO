@@ -35,3 +35,7 @@ Thumbs.db
 *.bson
 mongodump/
 exports/
+
+# Logs locais da API
+api_err.txt
+api_log.txt

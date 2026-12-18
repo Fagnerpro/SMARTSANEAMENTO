@@ -25,9 +25,9 @@ services:
       MONGO_URI: mongodb://mongo:27017/
       MONGO_DB: saneamento
       MONGO_TIMEOUT_MS: "3000"
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change_me_in_production}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?defina JWT_SECRET_KEY no .env (32+ caracteres)}
       ADMIN_USER: ${ADMIN_USER:-admin}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?defina ADMIN_PASSWORD no .env (12+ caracteres)}
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
       ML_CACHE_TTL_SEC: "600"
     volumes:

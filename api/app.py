@@ -1,4 +1,5 @@
-import os, time
+import hmac
+import os, secrets, time
 from datetime import timedelta
 from urllib.parse import urlparse
 from flask import Flask, request, jsonify, send_from_directory
@@ -80,15 +81,27 @@ def add_cors_headers(response):
         response.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
     return response
 
+_SEGREDOS_FRACOS = {
+    "dev_secret", "admin", "admin123", "change_me_in_production",
+    "change_this_to_a_32_char_min_secret", "troque_para_senha_segura",
+}
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
 if not IS_DEVELOPMENT:
-    if not JWT_SECRET_KEY or JWT_SECRET_KEY == "dev_secret":
-        raise RuntimeError("JWT_SECRET_KEY seguro é obrigatório fora do ambiente de desenvolvimento.")
-    if not ADMIN_PASSWORD or ADMIN_PASSWORD == "admin123":
-        raise RuntimeError("ADMIN_PASSWORD seguro é obrigatório fora do ambiente de desenvolvimento.")
+    if not JWT_SECRET_KEY or JWT_SECRET_KEY in _SEGREDOS_FRACOS or len(JWT_SECRET_KEY) < 32:
+        raise RuntimeError("JWT_SECRET_KEY com 32+ caracteres é obrigatório fora do ambiente de desenvolvimento.")
+    if not ADMIN_PASSWORD or ADMIN_PASSWORD in _SEGREDOS_FRACOS or len(ADMIN_PASSWORD) < 12:
+        raise RuntimeError("ADMIN_PASSWORD com 12+ caracteres é obrigatório fora do ambiente de desenvolvimento.")
+else:
+    # Em desenvolvimento não existe senha padrão: sem variável de ambiente,
+    # gera valores aleatórios a cada início e mostra a senha só no terminal local.
+    if not JWT_SECRET_KEY:
+        JWT_SECRET_KEY = secrets.token_urlsafe(48)
+    if not ADMIN_PASSWORD:
+        ADMIN_PASSWORD = secrets.token_urlsafe(12)
+        print(f"[DEV] ADMIN_PASSWORD não definida - senha temporária desta execução: {ADMIN_PASSWORD}")
 
-app.config['JWT_SECRET_KEY'] = JWT_SECRET_KEY or "dev_secret"
+app.config['JWT_SECRET_KEY'] = JWT_SECRET_KEY
 app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(hours=8)
 jwt = JWTManager(app)
 
@@ -242,8 +255,9 @@ def login():
     pw = data.get("password")
     admin_user = os.getenv("ADMIN_USER", "admin")
     admin_email = os.getenv("ADMIN_EMAIL", "")
-    admin_pw = os.getenv("ADMIN_PASSWORD", "admin123")
-    if (user in (admin_user, admin_email)) and pw == admin_pw:
+    usuario_ok = bool(user) and user in (admin_user, admin_email)
+    senha_ok = isinstance(pw, str) and hmac.compare_digest(pw.encode(), ADMIN_PASSWORD.encode())
+    if usuario_ok and senha_ok:
         token = create_access_token(identity=admin_user)
         return jsonify({"access_token": token})
     return jsonify({"message": "Credenciais inválidas"}), 401

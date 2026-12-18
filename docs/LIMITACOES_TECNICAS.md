@@ -83,9 +83,9 @@ Este documento descreve as limitações técnicas conhecidas do sistema Smart Sa
 - **Solução Futura:** Configurar HTTPS/TLS em produção.
 
 ### 11. **Credenciais Padrão**
-- **Descrição:** Usuário/senha padrão ("admin"/"admin123") em código.
-- **Impacto:** Risco de segurança se não alterado.
-- **Solução Atual:** Variáveis de ambiente (.env).
+- **Descrição:** Resolvido em 17/12/2026: não há mais senha padrão no código.
+- **Impacto:** Em produção a API não inicia sem `ADMIN_PASSWORD` (12+ caracteres) e `JWT_SECRET_KEY` (32+ caracteres). Em desenvolvimento, sem essas variáveis, a API gera valores aleatórios a cada início.
+- **Solução Atual:** Variáveis de ambiente (.env); comparação de senha em tempo constante.
 - **Solução Futura:** Forçar mudança de senha no primeiro login.
 
 ### 12. **JWT Opcional em Muitos Endpoints**

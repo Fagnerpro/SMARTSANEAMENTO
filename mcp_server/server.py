@@ -165,11 +165,12 @@ def api_simular_investimento(
 
 
 @mcp.tool()
-def api_login(username: str = "admin", password: str = "admin123") -> str:
+def api_login(username: str = "admin", password: str = "") -> str:
     """
     ObtÃ©m JWT (access_token). Use credenciais do .env (ADMIN_USER / ADMIN_PASSWORD) em produÃ§Ã£o.
     Copie o token para SMART_SANEAMENTO_JWT_TOKEN no ambiente do servidor MCP para chamadas autenticadas opcionais.
     """
+    password = password or os.getenv("ADMIN_PASSWORD", "")
     return _http_json("POST", "/api/login", body={"username": username, "password": password})
 
 
